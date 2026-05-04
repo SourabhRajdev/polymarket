@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(lsof -ti:8000)",
+      "Bash(xargs kill *)",
+      "Bash(python3 -c ' *)",
+      "Bash(curl -s http://localhost:8000/)",
+      "Bash(python3 -u pipeline.py)",
+      "Bash(echo \"PID: $!\")",
+      "Bash(kill -9 5958)",
+      "Bash(echo \"new PID: $!\")"
+    ]
+  }
+}

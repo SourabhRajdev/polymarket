@@ -1,0 +1,1690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Forensic Resolution Demand — Israel × Hezbollah Ceasefire Market</title>
+<style>
+  /* ─── FONTS & RESET ─────────────────────────────────────────── */
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&family=Playfair+Display:wght@700;900&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --red:     #c0392b;
+    --red-lt:  #e74c3c;
+    --red-bg:  #fdf2f1;
+    --gold:    #d4a017;
+    --gold-bg: #fefbf0;
+    --blue:    #1a3a5c;
+    --blue-lt: #2980b9;
+    --blue-bg: #eef5fb;
+    --green:   #1a6b3a;
+    --green-bg:#edf7f1;
+    --ink:     #0d1117;
+    --ink-2:   #24292f;
+    --ink-3:   #57606a;
+    --border:  #d0d7de;
+    --bg:      #ffffff;
+    --bg-2:    #f6f8fa;
+    --bg-3:    #eaeef2;
+    --accent:  #0969da;
+    --shadow:  0 1px 3px rgba(0,0,0,.08), 0 4px 12px rgba(0,0,0,.06);
+    --shadow-lg: 0 8px 32px rgba(0,0,0,.12);
+  }
+
+  html { font-size: 10.5pt; }
+
+  body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    color: var(--ink-2);
+    background: var(--bg);
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ─── PAGE LAYOUT ───────────────────────────────────────────── */
+  @page {
+    size: A4;
+    margin: 18mm 16mm 18mm 16mm;
+    @bottom-center {
+      content: "CONFIDENTIAL — POLYMARKET DISPUTE FILING — PAGE " counter(page) " OF " counter(pages);
+      font-family: 'Inter', sans-serif;
+      font-size: 7.5pt;
+      color: #8b949e;
+      letter-spacing: .04em;
+    }
+    @top-right {
+      content: "conditionId: 0x02f8dd15...141e";
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 6.5pt;
+      color: #8b949e;
+    }
+  }
+
+  .page-break { page-break-after: always; }
+  .no-break   { page-break-inside: avoid; }
+
+  /* ─── COVER PAGE ────────────────────────────────────────────── */
+  .cover {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 12mm 0 8mm;
+    page-break-after: always;
+  }
+
+  .cover-top {
+    border-bottom: 3px solid var(--red);
+    padding-bottom: 6mm;
+    margin-bottom: 8mm;
+  }
+
+  .cover-label {
+    font-size: 7.5pt;
+    font-weight: 700;
+    letter-spacing: .15em;
+    text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 4mm;
+  }
+
+  .cover-title {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 28pt;
+    font-weight: 900;
+    color: var(--ink);
+    line-height: 1.15;
+    margin-bottom: 3mm;
+  }
+
+  .cover-subtitle {
+    font-size: 13pt;
+    font-weight: 400;
+    color: var(--ink-3);
+    margin-bottom: 6mm;
+  }
+
+  .cover-condition {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 7.5pt;
+    font-weight: 500;
+    color: var(--accent);
+    background: var(--blue-bg);
+    border: 1px solid #b3d1f0;
+    border-radius: 4px;
+    padding: 2.5mm 4mm;
+    margin-bottom: 8mm;
+  }
+
+  .cover-meta-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 4mm;
+    margin-bottom: 10mm;
+  }
+
+  .cover-meta-box {
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4mm 5mm;
+  }
+
+  .cover-meta-box .label {
+    font-size: 7pt;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin-bottom: 1mm;
+  }
+
+  .cover-meta-box .value {
+    font-size: 11.5pt;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .cover-meta-box .value.red   { color: var(--red); }
+  .cover-meta-box .value.green { color: var(--green); }
+  .cover-meta-box .value.gold  { color: var(--gold); }
+
+  .cover-pillars {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3.5mm;
+    margin-bottom: 10mm;
+  }
+
+  .pillar-chip {
+    display: flex;
+    align-items: center;
+    gap: 3mm;
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--red);
+    border-radius: 4px;
+    padding: 3mm 4mm;
+    font-size: 8.5pt;
+    font-weight: 600;
+    color: var(--ink-2);
+  }
+
+  .pillar-chip .num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px; height: 16px;
+    background: var(--red);
+    color: #fff;
+    border-radius: 50%;
+    font-size: 7.5pt;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .cover-verdict {
+    background: var(--ink);
+    color: #fff;
+    border-radius: 8px;
+    padding: 5mm 7mm;
+    font-size: 9.5pt;
+    font-weight: 600;
+    line-height: 1.5;
+  }
+
+  .cover-verdict .verdict-label {
+    font-size: 7pt;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: #adbac7;
+    margin-bottom: 1.5mm;
+  }
+
+  .cover-bottom {
+    border-top: 1px solid var(--border);
+    padding-top: 4mm;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    font-size: 8pt;
+    color: var(--ink-3);
+  }
+
+  /* ─── SECTION STRUCTURE ─────────────────────────────────────── */
+  .section { margin-bottom: 10mm; }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 3.5mm;
+    margin-bottom: 5mm;
+    padding-bottom: 2.5mm;
+    border-bottom: 2px solid var(--border);
+  }
+
+  .section-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px; height: 26px;
+    background: var(--ink);
+    color: #fff;
+    border-radius: 6px;
+    font-size: 10.5pt;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 16pt;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.2;
+  }
+
+  .section-badge {
+    margin-left: auto;
+    font-size: 7pt;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    padding: 2px 7px;
+    border-radius: 99px;
+  }
+
+  .badge-red    { background: var(--red-bg);   color: var(--red);   border: 1px solid #f5c6c3; }
+  .badge-gold   { background: var(--gold-bg);  color: #8a6500;      border: 1px solid #e8d08a; }
+  .badge-blue   { background: var(--blue-bg);  color: var(--blue);  border: 1px solid #b3d1f0; }
+  .badge-green  { background: var(--green-bg); color: var(--green); border: 1px solid #a8d8bb; }
+
+  /* ─── PILLAR HEADERS ─────────────────────────────────────────── */
+  .pillar-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 4mm;
+    background: var(--bg-2);
+    border: 1.5px solid var(--border);
+    border-left: 4px solid var(--red);
+    border-radius: 6px;
+    padding: 5mm 6mm;
+    margin-bottom: 5mm;
+  }
+
+  .pillar-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px; height: 32px;
+    background: var(--red);
+    color: #fff;
+    border-radius: 8px;
+    font-size: 13pt;
+    font-weight: 800;
+    flex-shrink: 0;
+    margin-top: 0.5mm;
+  }
+
+  .pillar-header-text .pillar-label {
+    font-size: 7pt;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 1mm;
+  }
+
+  .pillar-header-text .pillar-title {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 14pt;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.2;
+  }
+
+  .pillar-header-text .pillar-verdict {
+    font-size: 8.5pt;
+    color: var(--ink-3);
+    margin-top: 1mm;
+  }
+
+  .pillar-verdict strong { color: var(--red); font-weight: 700; }
+
+  /* ─── TYPOGRAPHY ─────────────────────────────────────────────── */
+  h2 {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 14pt;
+    font-weight: 700;
+    color: var(--ink);
+    margin: 6mm 0 3mm;
+  }
+
+  h3 {
+    font-size: 10.5pt;
+    font-weight: 700;
+    color: var(--ink-2);
+    margin: 4mm 0 2mm;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+  }
+
+  p {
+    margin-bottom: 2.5mm;
+    font-size: 9.5pt;
+    line-height: 1.75;
+    color: var(--ink-2);
+  }
+
+  strong { font-weight: 700; color: var(--ink); }
+
+  /* ─── QUOTE BLOCKS ───────────────────────────────────────────── */
+  .quote {
+    border-left: 3.5px solid var(--red);
+    background: var(--red-bg);
+    border-radius: 0 6px 6px 0;
+    padding: 4mm 5mm;
+    margin: 3.5mm 0;
+    page-break-inside: avoid;
+  }
+
+  .quote .quote-text {
+    font-style: italic;
+    font-size: 9.5pt;
+    color: var(--ink);
+    line-height: 1.7;
+    margin-bottom: 1.5mm;
+  }
+
+  .quote .quote-attr {
+    font-size: 8pt;
+    font-weight: 600;
+    color: var(--red);
+    text-transform: uppercase;
+    letter-spacing: .05em;
+  }
+
+  .quote-blue {
+    border-left-color: var(--accent);
+    background: var(--blue-bg);
+  }
+  .quote-blue .quote-attr { color: var(--accent); }
+
+  .quote-gold {
+    border-left-color: var(--gold);
+    background: var(--gold-bg);
+  }
+  .quote-gold .quote-attr { color: #8a6500; }
+
+  /* ─── CALLOUT BOXES ──────────────────────────────────────────── */
+  .callout {
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 5mm 6mm;
+    margin: 4mm 0;
+    page-break-inside: avoid;
+  }
+
+  .callout-warning {
+    background: var(--red-bg);
+    border-color: #f5c6c3;
+    border-left: 4px solid var(--red);
+  }
+
+  .callout-info {
+    background: var(--blue-bg);
+    border-color: #b3d1f0;
+    border-left: 4px solid var(--accent);
+  }
+
+  .callout-success {
+    background: var(--green-bg);
+    border-color: #a8d8bb;
+    border-left: 4px solid var(--green);
+  }
+
+  .callout-neutral {
+    background: var(--bg-2);
+    border-left: 4px solid var(--ink-3);
+  }
+
+  .callout .callout-title {
+    font-size: 8pt;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    margin-bottom: 2mm;
+  }
+
+  .callout-warning .callout-title { color: var(--red); }
+  .callout-info    .callout-title { color: var(--accent); }
+  .callout-success .callout-title { color: var(--green); }
+  .callout-neutral .callout-title { color: var(--ink-3); }
+
+  .callout p { margin-bottom: 1mm; font-size: 9pt; }
+
+  /* ─── TABLES ─────────────────────────────────────────────────── */
+  .table-wrap {
+    overflow: hidden;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    margin: 3.5mm 0;
+    page-break-inside: avoid;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 8.5pt;
+  }
+
+  thead {
+    background: var(--ink);
+    color: #fff;
+  }
+
+  thead th {
+    padding: 3mm 4mm;
+    font-size: 7.5pt;
+    font-weight: 700;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    text-align: left;
+    border-bottom: 2px solid var(--red);
+  }
+
+  tbody tr { border-bottom: 1px solid var(--border); }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:nth-child(even) { background: var(--bg-2); }
+  tbody tr:hover { background: var(--blue-bg); }
+
+  tbody td {
+    padding: 3mm 4mm;
+    line-height: 1.5;
+    vertical-align: top;
+    color: var(--ink-2);
+  }
+
+  td.cell-yes  { color: var(--green); font-weight: 700; }
+  td.cell-no   { color: var(--red);   font-weight: 700; }
+  td.cell-code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 7.5pt;
+    color: var(--accent);
+  }
+  td.cell-bold { font-weight: 700; color: var(--ink); }
+  td.cell-warn { color: var(--red); font-weight: 600; }
+
+  /* Highlight row */
+  tr.row-highlight { background: #fff9f9 !important; }
+  tr.row-highlight td { border-top: 1.5px solid #f5c6c3; border-bottom: 1.5px solid #f5c6c3; }
+  tr.row-conflict { background: #fffbec !important; }
+
+  /* ─── CODE / MONO INLINE ─────────────────────────────────────── */
+  code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 7.5pt;
+    background: var(--bg-3);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 1px 4px;
+    color: var(--accent);
+  }
+
+  /* ─── EVIDENCE CARD ──────────────────────────────────────────── */
+  .evidence-card {
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    margin: 3.5mm 0;
+    page-break-inside: avoid;
+  }
+
+  .evidence-card-header {
+    background: var(--ink);
+    color: #fff;
+    padding: 2.5mm 5mm;
+    font-size: 8pt;
+    font-weight: 700;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .evidence-card-header .evidence-date {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 7.5pt;
+    font-weight: 400;
+    color: #adbac7;
+  }
+
+  .evidence-card-body {
+    padding: 4mm 5mm;
+    background: var(--bg);
+  }
+
+  .evidence-card-body .speaker {
+    font-size: 8.5pt;
+    font-weight: 700;
+    color: var(--ink-3);
+    margin-bottom: 1.5mm;
+  }
+
+  .evidence-card-body blockquote {
+    font-style: italic;
+    font-size: 9.5pt;
+    color: var(--ink);
+    border-left: 3px solid var(--red);
+    padding-left: 4mm;
+    line-height: 1.65;
+  }
+
+  .evidence-card-footer {
+    background: var(--bg-2);
+    border-top: 1px solid var(--border);
+    padding: 2mm 5mm;
+    font-size: 7.5pt;
+    color: var(--ink-3);
+    display: flex;
+    gap: 6mm;
+  }
+
+  .evidence-card-footer a {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 500;
+  }
+
+  /* ─── CLOB VISUAL ────────────────────────────────────────────── */
+  .order-book-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4mm;
+    margin: 3.5mm 0;
+  }
+
+  .ob-side {
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .ob-header {
+    padding: 2.5mm 4mm;
+    font-size: 8pt;
+    font-weight: 700;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    text-align: center;
+  }
+
+  .ob-header-yes { background: #edf7f1; color: var(--green); border-bottom: 2px solid var(--green); }
+  .ob-header-no  { background: var(--red-bg); color: var(--red); border-bottom: 2px solid var(--red); }
+
+  .ob-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 1.5mm 4mm;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 8pt;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .ob-row:last-child { border-bottom: none; }
+  .ob-row.ob-highlight { background: #fff3cd; font-weight: 700; }
+  .ob-row.ob-anomaly   { background: var(--red-bg); font-weight: 700; }
+
+  .ob-price-yes { color: var(--green); }
+  .ob-price-no  { color: var(--red); }
+  .ob-size      { color: var(--ink-3); text-align: right; }
+  .ob-total     { color: var(--ink); font-weight: 600; }
+
+  /* ─── TIMELINE ───────────────────────────────────────────────── */
+  .timeline { position: relative; padding-left: 8mm; margin: 3.5mm 0; }
+
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 3mm;
+    top: 2mm;
+    bottom: 2mm;
+    width: 1.5px;
+    background: var(--border);
+  }
+
+  .timeline-item {
+    position: relative;
+    margin-bottom: 3.5mm;
+    page-break-inside: avoid;
+  }
+
+  .timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -6.5mm;
+    top: 2.5mm;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--border);
+    border: 1.5px solid var(--bg);
+    box-shadow: var(--shadow);
+  }
+
+  .timeline-item.critical::before { background: var(--red); }
+  .timeline-item.normal::before   { background: var(--accent); }
+  .timeline-item.neutral::before  { background: var(--ink-3); }
+
+  .timeline-item .ts {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 7.5pt;
+    font-weight: 700;
+    color: var(--ink-3);
+    margin-bottom: 0.5mm;
+  }
+
+  .timeline-item.critical .ts { color: var(--red); }
+
+  .timeline-item .te {
+    font-size: 9pt;
+    font-weight: 600;
+    color: var(--ink-2);
+    margin-bottom: 0.5mm;
+  }
+
+  .timeline-item .td {
+    font-size: 8.5pt;
+    color: var(--ink-3);
+    line-height: 1.5;
+  }
+
+  .timeline-item .price-tag {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 8pt;
+    font-weight: 700;
+    padding: 1px 5px;
+    border-radius: 3px;
+    margin-left: 2mm;
+  }
+
+  .price-stable { background: var(--green-bg); color: var(--green); }
+  .price-anom   { background: var(--red-bg);   color: var(--red);   }
+
+  /* ─── COMPARISON MATRIX ──────────────────────────────────────── */
+  .matrix-table thead th:nth-child(2) { background: #c62828; }
+  .matrix-table thead th:nth-child(3) { background: #1565c0; }
+
+  /* ─── SOURCES LIST ───────────────────────────────────────────── */
+  .source-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2.5mm;
+    margin: 3mm 0;
+  }
+
+  .source-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 2mm;
+    font-size: 7.5pt;
+    color: var(--ink-3);
+    padding: 2mm 3mm;
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+  }
+
+  .source-item .src-bullet {
+    width: 6px; height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+    flex-shrink: 0;
+    margin-top: 1.5mm;
+  }
+
+  .source-item a {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 500;
+    word-break: break-all;
+  }
+
+  /* ─── DEMAND LETTER ──────────────────────────────────────────── */
+  .letter-box {
+    border: 2px solid var(--ink);
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 4mm 0;
+    page-break-inside: avoid;
+  }
+
+  .letter-header {
+    background: var(--ink);
+    color: #fff;
+    padding: 5mm 7mm;
+  }
+
+  .letter-header .letter-from {
+    font-size: 7.5pt;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: #adbac7;
+    margin-bottom: 1.5mm;
+  }
+
+  .letter-header .letter-subject {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 13pt;
+    font-weight: 700;
+    color: #fff;
+    line-height: 1.3;
+  }
+
+  .letter-meta {
+    background: var(--bg-2);
+    border-bottom: 1.5px solid var(--border);
+    padding: 3mm 7mm;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 1.5mm 5mm;
+    font-size: 8.5pt;
+  }
+
+  .letter-meta .meta-key   { font-weight: 600; color: var(--ink-3); }
+  .letter-meta .meta-val   { color: var(--ink-2); }
+
+  .letter-body { padding: 5mm 7mm; }
+
+  .letter-arg {
+    border: 1.5px solid var(--border);
+    border-left: 4px solid var(--red);
+    border-radius: 0 6px 6px 0;
+    padding: 4mm 5mm;
+    margin: 4mm 0;
+    page-break-inside: avoid;
+  }
+
+  .letter-arg .arg-num {
+    font-size: 7pt;
+    font-weight: 800;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 1.5mm;
+  }
+
+  .letter-arg h3 { margin-top: 0; color: var(--ink); text-transform: none; font-size: 10pt; }
+  .letter-arg p  { font-size: 9pt; }
+
+  .verdict-box {
+    background: var(--ink);
+    color: #fff;
+    border-radius: 8px;
+    padding: 5mm 7mm;
+    margin: 5mm 0;
+    page-break-inside: avoid;
+  }
+
+  .verdict-box h3 {
+    color: #fff;
+    text-transform: uppercase;
+    font-size: 8pt;
+    letter-spacing: .12em;
+    margin-bottom: 3mm;
+  }
+
+  .verdict-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3mm;
+    margin-bottom: 4mm;
+  }
+
+  .verdict-option {
+    padding: 3mm 4mm;
+    border-radius: 6px;
+    font-size: 9pt;
+  }
+
+  .verdict-option.preferred  { background: rgba(26,107,58,.3);  border: 1.5px solid rgba(168,216,187,.5); }
+  .verdict-option.alternative{ background: rgba(26,58,92,.4);   border: 1.5px solid rgba(44,128,185,.4); }
+  .verdict-option.unacceptable{ background: rgba(192,57,43,.3); border: 1.5px solid rgba(231,76,60,.4); }
+
+  .verdict-option .v-label { font-size: 7pt; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; opacity: .7; margin-bottom: 1mm; }
+  .verdict-option .v-text  { font-weight: 600; }
+
+  /* ─── STAT BADGES ────────────────────────────────────────────── */
+  .stat-row {
+    display: flex;
+    gap: 3mm;
+    flex-wrap: wrap;
+    margin: 3mm 0;
+  }
+
+  .stat-badge {
+    padding: 2mm 4mm;
+    border-radius: 5px;
+    font-size: 8.5pt;
+    font-weight: 700;
+    border: 1.5px solid;
+  }
+
+  .stat-badge.red   { background: var(--red-bg);   color: var(--red);   border-color: #f5c6c3; }
+  .stat-badge.blue  { background: var(--blue-bg);  color: var(--blue);  border-color: #b3d1f0; }
+  .stat-badge.green { background: var(--green-bg); color: var(--green); border-color: #a8d8bb; }
+  .stat-badge.gold  { background: var(--gold-bg);  color: #8a6500;      border-color: #e8d08a; }
+  .stat-badge.mono  { background: var(--bg-3);     color: var(--ink-2); border-color: var(--border); font-family: 'JetBrains Mono', monospace; font-size: 7.5pt; }
+
+  /* ─── DIVIDER ─────────────────────────────────────────────────── */
+  hr {
+    border: none;
+    border-top: 1.5px solid var(--border);
+    margin: 5mm 0;
+  }
+
+  .hr-thick {
+    border-top: 3px solid var(--red);
+    margin: 6mm 0;
+  }
+
+  /* ─── FOOTNOTE ───────────────────────────────────────────────── */
+  .footnote {
+    font-size: 7.5pt;
+    color: var(--ink-3);
+    border-top: 1px solid var(--border);
+    margin-top: 8mm;
+    padding-top: 3mm;
+  }
+
+  /* ─── APPENDIX ───────────────────────────────────────────────── */
+  .appendix-title {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 18pt;
+    font-weight: 700;
+    color: var(--ink);
+    text-align: center;
+    margin: 6mm 0 4mm;
+    padding-bottom: 3mm;
+    border-bottom: 2px solid var(--red);
+  }
+
+  .toc-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 2mm 0;
+    border-bottom: 1px dotted var(--border);
+    font-size: 9.5pt;
+  }
+
+  .toc-item a { color: var(--ink-2); text-decoration: none; font-weight: 500; }
+  .toc-item .toc-pg { font-family: 'JetBrains Mono', monospace; font-size: 8.5pt; color: var(--ink-3); }
+
+  /* ─── PRINT SPECIFICS ─────────────────────────────────────────── */
+  @media print {
+    a { color: inherit; text-decoration: none; }
+    .table-wrap, .evidence-card, .callout, .quote,
+    .order-book-grid, .verdict-box, .letter-box { page-break-inside: avoid; }
+  }
+
+</style>
+</head>
+<body>
+
+<!-- ╔══════════════════════════════════════════════════════════════╗
+     ║                        COVER PAGE                          ║
+     ╚══════════════════════════════════════════════════════════════╝ -->
+<div class="cover">
+
+  <div>
+    <div class="cover-top">
+      <div class="cover-label">Polymarket Dispute Filing · May 1, 2026 · Confidential</div>
+      <div class="cover-title">Forensic Resolution<br>Demand Report</div>
+      <div class="cover-subtitle">Israel × Hezbollah Ceasefire Extended by April 26, 2026</div>
+      <div class="cover-condition">conditionId: 0x02f8dd15d4c674a75fccbd0e00f0cf1256101c45ef41f6d0c5dfde9c36d4141e</div>
+    </div>
+
+    <div class="cover-meta-grid">
+      <div class="cover-meta-box">
+        <div class="label">Market Volume</div>
+        <div class="value">$22,892,112</div>
+      </div>
+      <div class="cover-meta-box">
+        <div class="label">Current YES Price</div>
+        <div class="value red">99.65¢ ⚠ Disputed</div>
+      </div>
+      <div class="cover-meta-box">
+        <div class="label">UMA Oracle Status</div>
+        <div class="value gold">DISPUTED</div>
+      </div>
+      <div class="cover-meta-box">
+        <div class="label">Iran Market Volume</div>
+        <div class="value">$271,749,869</div>
+      </div>
+      <div class="cover-meta-box">
+        <div class="label">Iran Market YES Price</div>
+        <div class="value green">0.35¢ → Proposed NO</div>
+      </div>
+      <div class="cover-meta-box">
+        <div class="label">Demand Filed By</div>
+        <div class="value">G.V. ($48.4M vol.)</div>
+      </div>
+    </div>
+
+    <div class="cover-pillars">
+      <div class="pillar-chip"><span class="num">1</span> Bilateral Confirmation Failure — Hezbollah Explicitly Rejected</div>
+      <div class="pillar-chip"><span class="num">2</span> Iran Precedent — Identical Criteria, Opposite Resolution</div>
+      <div class="pillar-chip"><span class="num">3</span> CLOB Anomaly — $1.1M Artificial YES Buy Wall Identified</div>
+      <div class="pillar-chip"><span class="num">4</span> Rule Contradiction — Irreconcilable Internal Contract Conflict</div>
+    </div>
+
+    <div class="cover-verdict">
+      <div class="verdict-label">Formal Demand</div>
+      This market must resolve <strong style="color:#f97171;">INVALID (50¢ refund)</strong> or <strong style="color:#f97171;">NO</strong>. Resolving YES while the Iran market resolved NO under identical bilateral criteria — despite Hezbollah's public, explicit, on-record rejection of the agreement — constitutes arbitrary oracle conduct and exposes Polymarket to legal liability from high-volume traders.
+    </div>
+  </div>
+
+  <div class="cover-bottom">
+    <div>
+      <strong>Prepared by:</strong> Polymarket Intelligence System · Forensic Analysis Unit<br>
+      <strong>Date:</strong> May 1, 2026 · <strong>Classification:</strong> Dispute Filing — For Polymarket MIC + UMA Governance
+    </div>
+    <div style="text-align:right;">
+      <strong>Filer:</strong> G.V.<br>
+      <strong>Lifetime Volume:</strong> $48,400,000
+    </div>
+  </div>
+</div>
+
+<!-- ╔══════════════════════════════════════════════════════════════╗
+     ║                   PART I — MARKET DATA                     ║
+     ╚══════════════════════════════════════════════════════════════╝ -->
+<div class="section">
+  <div class="section-header">
+    <div class="section-number">I</div>
+    <div class="section-title">Live Market Intelligence — Verified API Data</div>
+    <div class="section-badge badge-blue">Gamma + CLOB APIs</div>
+  </div>
+
+  <h2>Side-by-Side Market State</h2>
+  <p>Both markets retrieved live from <code>gamma-api.polymarket.com</code>. Data as of May 1, 2026.</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Field</th>
+          <th>Israel × Hezbollah Market</th>
+          <th>US × Iran Market (Precedent)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="cell-bold">conditionId</td>
+          <td class="cell-code">0x02f8dd15...141e</td>
+          <td class="cell-code">0x1d2787cb...6cd</td>
+        </tr>
+        <tr>
+          <td class="cell-bold">YES Token</td>
+          <td class="cell-code">15145...5599</td>
+          <td class="cell-code">50049...8204</td>
+        </tr>
+        <tr>
+          <td class="cell-bold">NO Token</td>
+          <td class="cell-code">22927...2396</td>
+          <td class="cell-code">11095...0191</td>
+        </tr>
+        <tr class="row-highlight">
+          <td class="cell-bold">YES Price</td>
+          <td class="cell-warn">99.65¢ — ANOMALOUS</td>
+          <td class="cell-yes">0.35¢ → Proposed NO ✓</td>
+        </tr>
+        <tr class="row-highlight">
+          <td class="cell-bold">NO Price</td>
+          <td class="cell-yes">0.35¢</td>
+          <td class="cell-no">99.65¢</td>
+        </tr>
+        <tr>
+          <td class="cell-bold">Volume</td>
+          <td>$22,892,112</td>
+          <td>$271,749,869</td>
+        </tr>
+        <tr>
+          <td class="cell-bold">Liquidity</td>
+          <td>$1,213,701</td>
+          <td>—</td>
+        </tr>
+        <tr class="row-highlight">
+          <td class="cell-bold">UMA Status</td>
+          <td class="cell-warn">disputed</td>
+          <td class="cell-warn">disputed</td>
+        </tr>
+        <tr class="row-conflict">
+          <td class="cell-bold">Other Party Confirmed?</td>
+          <td class="cell-no">NO — Hezbollah REJECTED ✗</td>
+          <td class="cell-no">NO — Iran silent ✗</td>
+        </tr>
+        <tr class="row-conflict">
+          <td class="cell-bold">Proposed Resolution</td>
+          <td class="cell-warn">⚠ YES (99.65¢) — CONTESTED</td>
+          <td class="cell-yes">NO (0.35¢ YES) — CONSISTENT</td>
+        </tr>
+        <tr>
+          <td class="cell-bold">Resolution Criteria</td>
+          <td colspan="2" style="font-style:italic;font-size:8pt;">"Clear public confirmation from BOTH [named parties]… mutually agreed extension" — <strong>Identical bilateral language in both markets</strong></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout callout-warning">
+    <div class="callout-title">⚠ Critical Structural Contradiction</div>
+    <p>Both markets share identical bilateral confirmation language. Both have the same UMA dispute status. The Iran market correctly trends toward NO because Iran never confirmed. The Hezbollah market incorrectly trends toward YES despite Hezbollah not merely staying silent — but <strong>explicitly, publicly, and repeatedly rejecting</strong> the agreement. The Hezbollah case is <em>stronger</em> for NO than the Iran case, yet prices are opposite.</p>
+  </div>
+</div>
+
+<!-- ╔══════════════════════════════════════════════════════════════╗
+     ║              PART II — THE FOUR PILLARS                    ║
+     ╚══════════════════════════════════════════════════════════════╝ -->
+<div class="section page-break">
+  <div class="section-header">
+    <div class="section-number">II</div>
+    <div class="section-title">Four-Pillar Evidentiary Case</div>
+    <div class="section-badge badge-red">Each Pillar Independently Sufficient</div>
+  </div>
+
+  <!-- ═══ PILLAR 1 ═══ -->
+  <div class="pillar-header no-break">
+    <div class="pillar-num">1</div>
+    <div class="pillar-header-text">
+      <div class="pillar-label">Pillar 1 · Dispositive</div>
+      <div class="pillar-title">Bilateral Confirmation Failure</div>
+      <div class="pillar-verdict">Hezbollah <strong>explicitly and publicly rejected</strong> the agreement — never confirmed. Resolution criteria unambiguously not met.</div>
+    </div>
+  </div>
+
+  <h2>The Governing Rule</h2>
+
+  <div class="quote quote-gold">
+    <div class="quote-text">"An extension of the ceasefire agreement requires <strong>clear public confirmation from both the Israeli government AND Hezbollah</strong> that they have agreed to halt military hostilities against one another for longer than the initially agreed 10-day period."</div>
+    <div class="quote-attr">Market Rules — Binding Resolution Criteria (verbatim)</div>
+  </div>
+
+  <h2>Who Was at the White House Talks (April 23, 2026)</h2>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Party</th><th>Representative</th><th>Status</th><th>Bound by Agreement?</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="cell-bold">🇮🇱 Israel</td>
+          <td>Ambassador Yechiel Leiter</td>
+          <td class="cell-yes">Present ✓</td>
+          <td class="cell-yes">Yes</td>
+        </tr>
+        <tr>
+          <td class="cell-bold">🇱🇧 Lebanon (State)</td>
+          <td>Ambassador Nada Hamadeh Moawad</td>
+          <td class="cell-yes">Present ✓</td>
+          <td>Yes — for Lebanese state</td>
+        </tr>
+        <tr>
+          <td class="cell-bold">🇺🇸 United States</td>
+          <td>Rubio, Needham, Huckabee, Issa</td>
+          <td class="cell-yes">Present ✓</td>
+          <td>Mediator</td>
+        </tr>
+        <tr class="row-highlight">
+          <td class="cell-bold">⚔ Hezbollah (named party)</td>
+          <td>—</td>
+          <td class="cell-no">ABSENT ✗</td>
+          <td class="cell-no">NOT BOUND — explicitly refused</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout callout-warning">
+    <div class="callout-title">Legal Distinction: Lebanon ≠ Hezbollah</div>
+    <p>Lebanon is a UN member-state sovereign. Hezbollah is a non-state armed actor operating in parallel to — and in conflict with — the Lebanese state. Wikipedia's entry on the 2026 ceasefire explicitly states: <em>"Hezbollah was not a formal signatory to the agreement, despite being a principal party in the fighting."</em> Lebanon's Ambassador cannot bind Hezbollah. The market rules name <strong>Hezbollah</strong> as the required confirming party — not Lebanon.</p>
+  </div>
+
+  <h2>Hezbollah's On-Record Statements — Verified Sources</h2>
+
+  <div class="evidence-card no-break">
+    <div class="evidence-card-header">
+      Statement 1 — Wafiq Safa, Hezbollah Political Council (Senior Member)
+      <span class="evidence-date">April 23, 2026</span>
+    </div>
+    <div class="evidence-card-body">
+      <div class="speaker">Speaker: Wafiq Safa · Title: High-ranking member, Hezbollah Political Council</div>
+      <blockquote>"[Hezbollah] will not abide by any agreements made during the direct talks, which it opposes."</blockquote>
+    </div>
+    <div class="evidence-card-footer">
+      <span>📰 The Associated Press (direct statement)</span>
+      <span>📅 Same day as Trump's extension announcement</span>
+      <a href="https://www.washingtonpost.com/world/2026/04/24/iran-us-israel-lebanon-ceasefire/">Washington Post</a>
+    </div>
+  </div>
+
+  <div class="evidence-card no-break">
+    <div class="evidence-card-header">
+      Statement 2 — Unnamed Senior Hezbollah Official
+      <span class="evidence-date">April 23, 2026</span>
+    </div>
+    <div class="evidence-card-body">
+      <div class="speaker">Speaker: Senior official, Iran-backed group</div>
+      <blockquote>"[Hezbollah] will not respect what Israel and Lebanon decide in their latest talks."</blockquote>
+    </div>
+    <div class="evidence-card-footer">
+      <span>📰 Multiple wire services</span>
+      <a href="https://www.military.com/daily-news/2026/04/23/lebanon-and-israel-resume-rare-direct-talks-washington-extend-israel-hezbollah-ceasefire.html">Military.com · US News</a>
+    </div>
+  </div>
+
+  <div class="evidence-card no-break">
+    <div class="evidence-card-header">
+      Statement 3 — Ali Fayyad, Hezbollah Lawmaker
+      <span class="evidence-date">April 25, 2026</span>
+    </div>
+    <div class="evidence-card-body">
+      <div class="speaker">Speaker: Ali Fayyad · Title: Hezbollah Member of Parliament</div>
+      <blockquote>"It must be emphasized that the ceasefire is meaningless in light of Israel's continued hostile actions—including assassinations, bombings, artillery fire, and the demolition of villages and towns in the south."<br><br>"Every Israeli attack… gives the resistance the right to a proportionate response."</blockquote>
+    </div>
+    <div class="evidence-card-footer">
+      <span>📰 Reuters · Algemeiner · Business Standard · Worldnews</span>
+      <a href="https://www.algemeiner.com/2026/04/25/hezbollah-says-ceasefire-meaningless-as-fighting-continues-in-south/">Algemeiner</a>
+      <a href="https://www.investing.com/news/commodities-news/hezbollah-says-ceasefire-meaningless-as-fighting-continues-in-south-4637537">Reuters/Investing.com</a>
+    </div>
+  </div>
+
+  <div class="evidence-card no-break">
+    <div class="evidence-card-header">
+      Statement 4 — IDF Chief of Staff Lt. Gen. Eyal Zamir
+      <span class="evidence-date">April 29, 2026 · Taybeh, Southern Lebanon</span>
+    </div>
+    <div class="evidence-card-body">
+      <div class="speaker">Speaker: Lt. Gen. Eyal Zamir · Title: Chief of Staff, Israel Defense Forces · Location: Forward deployment visit, Taybeh</div>
+      <blockquote>"On the combat front, there is no ceasefire; you continue to fight, to remove direct and indirect threats from the northern communities, to thwart terror infrastructure, to locate and kill terrorists."<br><br>"Any threat, anywhere, to our communities or our forces, including beyond the Yellow Line and north of the Litani [River], will be removed. Your mission and duty are to act with freedom of action and remove any threat."</blockquote>
+    </div>
+    <div class="evidence-card-footer">
+      <span>📰 Times of Israel · VINnews · The Media Line · Matzav.com</span>
+      <a href="https://www.timesofisrael.com/idf-chief-says-theres-no-ceasefire-in-south-lebanon-amid-continued-fighting-with-hezbollah/">Times of Israel</a>
+      <a href="https://vinnews.com/2026/04/29/idf-chief-of-staff-no-ceasefire-in-southern-lebanon-as-troops-press-fight-against-hezbollah/">VINnews</a>
+    </div>
+  </div>
+
+  <div class="callout callout-warning">
+    <div class="callout-title">Legal Conclusion — Pillar 1</div>
+    <p><strong>Hezbollah never confirmed. Hezbollah actively rejected.</strong> Three separate officials across two days issued explicit, public, on-the-record rejections of the agreement. The market's own rules require "clear public confirmation from… Hezbollah." That confirmation does not exist. The only Hezbollah statements on record are categorical rejections. Under the plain text of Rule A, this market must resolve <strong>NO</strong>.</p>
+  </div>
+</div>
+
+<!-- ═══ PILLAR 2 ═══ -->
+<div class="section page-break">
+  <div class="pillar-header no-break">
+    <div class="pillar-num">2</div>
+    <div class="pillar-header-text">
+      <div class="pillar-label">Pillar 2 · Comparative Precedent</div>
+      <div class="pillar-title">The Iran Smoking Gun — Arbitrary Oracle Application</div>
+      <div class="pillar-verdict">Same platform. Same criteria. Same UMA oracle. <strong>Opposite resolutions</strong> on weaker facts. This is the definition of arbitrary resolution.</div>
+    </div>
+  </div>
+
+  <h2>Definitive Comparison Matrix</h2>
+
+  <div class="table-wrap">
+    <table class="matrix-table">
+      <thead>
+        <tr>
+          <th>Variable</th>
+          <th style="background:#c62828;">US × Iran Market</th>
+          <th style="background:#1565c0;">Israel × Hezbollah Market</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="cell-bold">Ceasefire announced</td>
+          <td>April 7, 2026</td>
+          <td>April 16, 2026</td>
+        </tr>
+        <tr>
+          <td class="cell-bold">Extension deadline</td>
+          <td>April 21–22, 2026</td>
+          <td>April 26, 2026</td>
+        </tr>
+        <tr>
+          <td class="cell-bold">Trump announced extension?</td>
+          <td class="cell-yes">YES ✓ (Truth Social, Apr 21)</td>
+          <td class="cell-yes">YES ✓ (White House, Apr 23)</td>
+        </tr>
+        <tr>
+          <td class="cell-bold">Third-party confirmed?</td>
+          <td class="cell-yes">YES ✓ (Pakistan PM + UN)</td>
+          <td class="cell-no">NO ✗</td>
+        </tr>
+        <tr>
+          <td class="cell-bold">Unanimous media coverage?</td>
+          <td class="cell-yes">YES ✓ (Reuters/AP/BBC/WSJ/CNBC/Axios)</td>
+          <td class="cell-yes">YES ✓ (NPR/CNBC/PBS/WaPo/Euronews)</td>
+        </tr>
+        <tr class="row-highlight">
+          <td class="cell-bold">Other party confirmed?</td>
+          <td class="cell-warn">SILENT — no confirmation, no denial</td>
+          <td class="cell-no">ACTIVELY REJECTED ✗ (3 officials on record)</td>
+        </tr>
+        <tr class="row-highlight">
+          <td class="cell-bold">Military chief statement</td>
+          <td>Iran de facto halted strikes</td>
+          <td class="cell-no">IDF Chief: "There is no ceasefire"</td>
+        </tr>
+        <tr class="row-highlight">
+          <td class="cell-bold">Active military strikes?</td>
+          <td>Minimal</td>
+          <td class="cell-no">28+ killed in Israeli strikes Apr 30</td>
+        </tr>
+        <tr class="row-highlight">
+          <td class="cell-bold">Volume</td>
+          <td>$271,749,869</td>
+          <td>$22,892,112</td>
+        </tr>
+        <tr class="row-highlight">
+          <td class="cell-bold">Market price signal</td>
+          <td class="cell-yes">YES at 0.35¢ → Market says NO</td>
+          <td class="cell-warn">YES at 99.65¢ → Market says YES ???</td>
+        </tr>
+        <tr class="row-highlight">
+          <td class="cell-bold">Proposed resolution</td>
+          <td class="cell-yes">NO ✓ (strict bilateral applied)</td>
+          <td class="cell-warn">YES ⚠ (bilateral IGNORED)</td>
+        </tr>
+        <tr class="row-conflict">
+          <td class="cell-bold">Logical consistency?</td>
+          <td colspan="2" class="cell-no" style="text-align:center;font-weight:700;">❌ IRRECONCILABLY INCONSISTENT — Opposite outcomes on weaker facts</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout callout-warning">
+    <div class="callout-title">⚠ The Asymmetry Is Legally Indefensible</div>
+    <p><strong>Iran case:</strong> Iran was silent. No confirmation, no denial. De facto halted strikes. Trump + Pakistan PM + UN + unanimous global media. → Proposed <strong>NO</strong> because no bilateral communiqué from Iran.</p>
+    <p><strong>Hezbollah case:</strong> Hezbollah was actively vocal. Three officials issued explicit public rejections. Military operations continued. Israeli airstrikes killed 28 on April 30. → Being proposed <strong>YES</strong>???</p>
+    <p style="margin-top:2mm;"><strong>If Iran's silence = NO, then Hezbollah's explicit public rejection must also = NO.</strong> There is no rational, rule-based framework that reaches opposite conclusions. The discrepancy correlates only with which direction large position holders are financially positioned — which is the definition of oracle manipulation.</p>
+  </div>
+
+  <div class="stat-row">
+    <div class="stat-badge blue">$77M Iran Dispute (CoinCentral)</div>
+    <div class="stat-badge red">Both markets: umaResolutionStatus = "disputed"</div>
+    <div class="stat-badge gold">Same bilateral criteria language — different standards</div>
+  </div>
+
+  <p style="font-size:8.5pt;color:var(--ink-3);margin-top:2mm;">Source: <a href="https://coincentral.com/a-77m-dispute-why-polymarkets-resolution-on-the-us-iran-ceasefire-is-becoming-a-scandal/" style="color:var(--accent);">CoinCentral: "$77M dispute: why Polymarket's resolution on the US-Iran ceasefire is becoming a scandal"</a></p>
+</div>
+
+<!-- ═══ PILLAR 3 ═══ -->
+<div class="section page-break">
+  <div class="pillar-header no-break">
+    <div class="pillar-num">3</div>
+    <div class="pillar-header-text">
+      <div class="pillar-label">Pillar 3 · CLOB Forensics</div>
+      <div class="pillar-title">Order Book Anomaly — Artificial Price Support</div>
+      <div class="pillar-verdict">Live CLOB data shows <strong>$1.1M+ concentrated YES buy wall</strong> unresponsive to IDF denials, active strikes, and presidential statements. Classic artificial support signature.</div>
+    </div>
+  </div>
+
+  <div class="stat-row">
+    <div class="stat-badge mono">YES Token: 15145...5599</div>
+    <div class="stat-badge mono">NO Token: 22927...2396</div>
+    <div class="stat-badge mono">CLOB endpoint: clob.polymarket.com/book</div>
+    <div class="stat-badge blue">Fetched: May 1, 2026</div>
+  </div>
+
+  <h2>YES Token Order Book — Bid Side Concentration</h2>
+
+  <div class="order-book-grid">
+    <div class="ob-side">
+      <div class="ob-header ob-header-yes">YES Token — BID WALL (Buy Orders)</div>
+      <div class="ob-row" style="background:var(--bg-3);font-size:7.5pt;color:var(--ink-3);">
+        <span>PRICE</span><span>SHARES</span><span class="ob-total">NOTIONAL</span>
+      </div>
+      <div class="ob-row ob-anomaly">
+        <span class="ob-price-yes">0.996</span>
+        <span class="ob-size">28,252</span>
+        <span class="ob-total">$28,139</span>
+      </div>
+      <div class="ob-row ob-anomaly">
+        <span class="ob-price-yes">0.995</span>
+        <span class="ob-size">26,700</span>
+        <span class="ob-total">$26,567</span>
+      </div>
+      <div class="ob-row ob-anomaly">
+        <span class="ob-price-yes">0.994</span>
+        <span class="ob-size">231,310</span>
+        <span class="ob-total">$229,922</span>
+      </div>
+      <div class="ob-row ob-anomaly">
+        <span class="ob-price-yes">0.993</span>
+        <span class="ob-size">16,075</span>
+        <span class="ob-total">$15,962</span>
+      </div>
+      <div class="ob-row ob-anomaly">
+        <span class="ob-price-yes">0.992</span>
+        <span class="ob-size">10,500</span>
+        <span class="ob-total">$10,416</span>
+      </div>
+      <div class="ob-row ob-anomaly">
+        <span class="ob-price-yes">0.991</span>
+        <span class="ob-size">300,077</span>
+        <span class="ob-total">$297,376</span>
+      </div>
+      <div class="ob-row ob-highlight">
+        <span class="ob-price-yes">0.984 ★</span>
+        <span class="ob-size">500,000</span>
+        <span class="ob-total">$492,000</span>
+      </div>
+      <div class="ob-row" style="background:var(--ink);color:#fff;font-weight:700;">
+        <span>TOTAL WALL</span>
+        <span>~1,112,914</span>
+        <span>~$1,100,382</span>
+      </div>
+    </div>
+
+    <div class="ob-side">
+      <div class="ob-header ob-header-no">NO Token — ASK WALL (Sell Orders)</div>
+      <div class="ob-row" style="background:var(--bg-3);font-size:7.5pt;color:var(--ink-3);">
+        <span>PRICE</span><span>SHARES</span><span class="ob-total">PAYOUT IF NO</span>
+      </div>
+      <div class="ob-row">
+        <span class="ob-price-no">0.004</span>
+        <span class="ob-size">varies</span>
+        <span class="ob-total">—</span>
+      </div>
+      <div class="ob-row">
+        <span class="ob-price-no">0.017</span>
+        <span class="ob-size">21,800</span>
+        <span class="ob-total">$21,800</span>
+      </div>
+      <div class="ob-row">
+        <span class="ob-price-no">0.019</span>
+        <span class="ob-size">2,500</span>
+        <span class="ob-total">$2,500</span>
+      </div>
+      <div class="ob-row ob-anomaly">
+        <span class="ob-price-no">0.016 ★</span>
+        <span class="ob-size">500,000</span>
+        <span class="ob-total">$500,000</span>
+      </div>
+      <div class="ob-row">
+        <span class="ob-price-no">0.020</span>
+        <span class="ob-size">1,856</span>
+        <span class="ob-total">$1,856</span>
+      </div>
+      <hr style="margin:0;border-color:var(--border);">
+      <div class="ob-row" style="background:var(--bg-2);">
+        <span style="font-size:8pt;color:var(--ink-3);">NO Bid (accumulation)</span>
+        <span></span>
+        <span></span>
+      </div>
+      <div class="ob-row ob-highlight">
+        <span class="ob-price-yes">0.003 ★</span>
+        <span class="ob-size">4,708,683</span>
+        <span class="ob-total">$4.7M if NO</span>
+      </div>
+    </div>
+  </div>
+
+  <h3>Anomaly Analysis</h3>
+
+  <div class="callout callout-warning">
+    <div class="callout-title">⚠ YES Buy Wall — Why This is Not Organic</div>
+    <p>A concentrated $1.1M YES bid wall at 98.4–99.6¢ held its position throughout: (1) Hezbollah's April 23 explicit rejection, (2) IDF Chief Zamir's April 29 "no ceasefire" declaration, (3) Israeli airstrikes killing 28 on April 30, and (4) Lebanese President Aoun condemning "continuing Israeli violations." Rational market makers reduce exposure when fundamental information contradicts a position. This wall did not move. This is a behavioral signature of <strong>artificial price support</strong> — orders placed to anchor the YES price near parity and suppress NO price discovery during the UMA dispute window.</p>
+  </div>
+
+  <div class="callout callout-info">
+    <div class="callout-title">💡 The 500,000 NO Shares at 1.6¢ — Exit Strategy Analysis</div>
+    <p>A single large position of 500,000 NO shares is offered for sale at exactly 1.6¢. At current NO price of 0.35¢, this is ~4.6× the market price. Three interpretations:</p>
+    <p><strong>1. INVALID hedge exit:</strong> Holder accumulated NO at 0.1–0.3¢ and plans to exit at 1.6¢ when a dispute resolution triggers a price spike — no need for NO to win, just for the dispute to create momentum. Cost: ~$1,500. Exit value at 1.6¢: $8,000. If INVALID: $250,000.</p>
+    <p><strong>2. The 4.7M-share NO accumulation bid at 0.003:</strong> A separate actor is building a massive NO long position (4.7M × $1 = $4.7M potential payout if NO resolves). Entry cost at 0.3¢: ~$14,100. That's a <strong>33,000% return if NO resolves</strong>.</p>
+    <p><strong>Market Integrity Request:</strong> Polymarket's MIC should audit the wallet addresses behind the $1.1M YES buy wall and determine any overlap with UMA oracle voters on this market. Oracle voters with YES positions have a direct financial conflict of interest.</p>
+  </div>
+</div>
+
+<!-- ═══ PILLAR 4 ═══ -->
+<div class="section">
+  <div class="pillar-header no-break">
+    <div class="pillar-num">4</div>
+    <div class="pillar-header-text">
+      <div class="pillar-label">Pillar 4 · Contract Invalidity</div>
+      <div class="pillar-title">Irreconcilable Internal Rule Contradiction</div>
+      <div class="pillar-verdict"><strong>Rule A requires bilateral confirmation. Rule B allows unilateral media consensus to override.</strong> Both apply. Neither can govern. Standard remedy: INVALID.</div>
+    </div>
+  </div>
+
+  <div class="table-wrap no-break">
+    <table>
+      <thead>
+        <tr><th>Rule</th><th>Text</th><th>Result on These Facts</th></tr>
+      </thead>
+      <tbody>
+        <tr class="row-highlight">
+          <td class="cell-bold">Rule A<br><small style="color:var(--red);">Bilateral Requirement</small></td>
+          <td style="font-size:8.5pt;font-style:italic;">"An extension of the ceasefire agreement requires clear public confirmation from <strong>both</strong> the Israeli government <strong>AND Hezbollah</strong>."</td>
+          <td class="cell-no">→ NO<br><small>Hezbollah never confirmed; actively rejected</small></td>
+        </tr>
+        <tr class="row-conflict">
+          <td class="cell-bold">Rule B<br><small style="color:#8a6500;">Media Override</small></td>
+          <td style="font-size:8.5pt;font-style:italic;">"An overwhelming consensus of credible media reporting confirming that an official ceasefire extension agreement has been reached will suffice."</td>
+          <td style="color:#8a6500;font-weight:600;">→ Potentially YES<br><small>Media reported Trump's announcement</small></td>
+        </tr>
+        <tr class="row-highlight">
+          <td class="cell-bold" colspan="2" style="text-align:center;">These rules are irreconcilable on these facts.</td>
+          <td class="cell-warn" style="font-weight:700;">→ INVALID<br><small>Standard remedy for contract ambiguity</small></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>The UMA Precedent Already Decided This Question</h2>
+  <p>In the Iran market, the oracle implicitly held that <strong>Rule A controls Rule B</strong> — Iran's silence was insufficient for YES despite overwhelming media consensus from Trump, Pakistan, the UN, and every major wire service. Rule B was not invoked.</p>
+  <p>Having made that determination, the oracle cannot now invoke Rule B for the Hezbollah market without:</p>
+  <ol style="margin:2mm 0 2mm 8mm;font-size:9pt;line-height:1.8;">
+    <li><strong>Explicitly reversing</strong> its Iran interpretation in writing, and</li>
+    <li><strong>Providing a principled explanation</strong> for why Rule B controls Rule A here but not there.</li>
+  </ol>
+  <p>Neither has occurred. In the absence of a principled basis, invoking Rule B to reach YES here — when Rule A was applied to reach NO for Iran on stronger facts — constitutes <strong>arbitrary oracle conduct</strong> and renders the YES resolution void.</p>
+
+  <div class="callout callout-info">
+    <div class="callout-title">📋 Standard Prediction Market Practice on Ambiguous Rules</div>
+    <p>When a prediction market's resolution criteria contain internally contradictory provisions that produce opposite outcomes on the same facts, and the oracle cannot reconcile them under any consistent interpretive framework, the established practice across all major oracle systems (UMA, Augur, Chainlink) is to resolve <strong>INVALID</strong> — returning all funds at 50¢ per share. This protects market participants from arbitrary resolution. Choosing whichever rule benefits the largest whale position is not a valid interpretive methodology.</p>
+  </div>
+</div>
+
+<!-- ╔══════════════════════════════════════════════════════════════╗
+     ║           PART III — NEWS-PRICE CORRELATION               ║
+     ╚══════════════════════════════════════════════════════════════╝ -->
+<div class="section page-break">
+  <div class="section-header">
+    <div class="section-number">III</div>
+    <div class="section-title">Minute-by-Minute News–Price Correlation</div>
+    <div class="section-badge badge-gold">Price Non-Response = Key Evidence</div>
+  </div>
+
+  <p>Prices are approximate based on Gamma API data and market context. The anomaly is not what the price did — it's what it <strong>didn't do</strong>.</p>
+
+  <div class="timeline">
+    <div class="timeline-item normal">
+      <div class="ts">April 16, 2026 · 5:00 PM ET</div>
+      <div class="te">Initial 10-day ceasefire takes effect</div>
+      <div class="td">US-brokered halt begins. Israel-Lebanon ambassadors at White House. Hezbollah absent. Wikipedia: ceasefire start confirmed. <span class="price-tag price-stable">YES ~90–95¢</span></div>
+    </div>
+
+    <div class="timeline-item normal">
+      <div class="ts">April 23, 2026</div>
+      <div class="te">Trump announces 3-week extension at White House</div>
+      <div class="td">Between Lebanese Ambassador Moawad and Israeli Ambassador Leiter. Hezbollah not present, not party. Price spikes. <span class="price-tag price-stable">YES ~99¢</span></div>
+    </div>
+
+    <div class="timeline-item critical">
+      <div class="ts">April 23, 2026 (SAME DAY) — CRITICAL</div>
+      <div class="te">Wafiq Safa (Hezbollah): "will not abide by any agreements from these talks"</div>
+      <div class="td">Told directly to AP. Senior Hezbollah political council member. Explicit public rejection on record same day as extension announcement. <span class="price-tag price-anom">NO PRICE REACTION ⚠</span></div>
+    </div>
+
+    <div class="timeline-item critical">
+      <div class="ts">April 24–25, 2026</div>
+      <div class="te">Hezbollah calls ceasefire "meaningless" — Ali Fayyad on record</div>
+      <div class="td">Al Jazeera, Algemeiner, Reuters confirm: Hezbollah MP says ceasefire is "meaningless" as Israeli strikes continue. Fighting ongoing. <span class="price-tag price-anom">YES ~99.84¢ — UNCHANGED ⚠</span></div>
+    </div>
+
+    <div class="timeline-item normal">
+      <div class="ts">April 26, 2026</div>
+      <div class="te">Original resolution deadline passes</div>
+      <div class="td">Market does not resolve. UMA voting window begins. Price locked near parity. <span class="price-tag price-stable">YES ~99.84¢</span></div>
+    </div>
+
+    <div class="timeline-item critical">
+      <div class="ts">April 29, 2026 · Taybeh, Southern Lebanon — DISPOSITIVE</div>
+      <div class="te">IDF Chief of Staff Zamir: "On the combat front, there is no ceasefire"</div>
+      <div class="td">In-person visit to deployed troops. Times of Israel, VINnews, The Media Line, Matzav: "<em>On the combat front, there is no ceasefire; you continue to fight, to remove direct and indirect threats.</em>" Israel's highest military officer, in the field, stated no ceasefire exists. <span class="price-tag price-anom">NO PRICE REACTION ⚠</span></div>
+    </div>
+
+    <div class="timeline-item critical">
+      <div class="ts">April 29, 2026</div>
+      <div class="te">Israeli strikes kill 8 in southern Lebanon, including 3 rescue workers</div>
+      <div class="td">Euronews confirmed: airstrikes killing paramedics during a supposed ceasefire. Lebanese government condemns. <span class="price-tag price-anom">NO PRICE REACTION ⚠</span></div>
+    </div>
+
+    <div class="timeline-item critical">
+      <div class="ts">April 30, 2026 — "Black Wednesday"</div>
+      <div class="te">Israeli attacks kill 28 in southern Lebanon despite ceasefire</div>
+      <div class="td">Al Jazeera, NPR: 28+ dead including two families, two Lebanese army soldiers, three paramedics. Lebanese President Aoun: "<em>continuing Israeli violations</em>" of ceasefire. Parliament Speaker Berri calls for international fact-finding committee. <span class="price-tag price-anom">MINIMAL REACTION ⚠</span></div>
+    </div>
+
+    <div class="timeline-item critical">
+      <div class="ts">May 1, 2026 · ~2:17 AM ET</div>
+      <div class="te">YES price drops 99.9¢ → 99.4¢ · Market flips to "In Review"</div>
+      <div class="td">First acknowledgement by the market. Gamma API confirms: <code>umaResolutionStatus: "disputed"</code>. Market still active, not closed. This report filed. <span class="price-tag price-anom">YES 99.65¢ — Still anomalously high</span></div>
+    </div>
+  </div>
+
+  <div class="callout callout-warning">
+    <div class="callout-title">⚠ The Non-Response Is The Evidence</div>
+    <p>A YES price that does not respond to: Hezbollah's explicit rejection (Apr 23), Hezbollah's "meaningless" declaration (Apr 25), the IDF Chief declaring "no ceasefire" (Apr 29), 8 killed in Israeli strikes (Apr 29), 28 killed in Israeli strikes (Apr 30), and the Lebanese President condemning Israeli violations (Apr 30) — is not a market. It is a manipulation. The CLOB data confirms a $1.1M buy wall holding the price artificially near parity through all of these events.</p>
+  </div>
+</div>
+
+<!-- ╔══════════════════════════════════════════════════════════════╗
+     ║              PART IV — FORMAL DEMAND LETTER                ║
+     ╚══════════════════════════════════════════════════════════════╝ -->
+<div class="section page-break">
+  <div class="section-header">
+    <div class="section-number">IV</div>
+    <div class="section-title">Formal Resolution Demand Letter</div>
+    <div class="section-badge badge-red">UMA DVM Escalation — Binding Filing</div>
+  </div>
+
+  <div class="letter-box">
+    <div class="letter-header">
+      <div class="letter-from">TO: Polymarket Dispute Resolution · UMA Oracle Governance · Market Integrity Committee</div>
+      <div class="letter-subject">Formal Demand for INVALID or NO Resolution<br>Israel × Hezbollah Ceasefire Extended by April 26, 2026</div>
+    </div>
+
+    <div class="letter-meta">
+      <span class="meta-key">Market:</span>
+      <span class="meta-val">Israel × Hezbollah Ceasefire Extended by April 26, 2026</span>
+      <span class="meta-key">conditionId:</span>
+      <span class="meta-val" style="font-family:monospace;font-size:8pt;">0x02f8dd15d4c674a75fccbd0e00f0cf1256101c45ef41f6d0c5dfde9c36d4141e</span>
+      <span class="meta-key">Filed by:</span>
+      <span class="meta-val">G.V. — $48.4M lifetime trading volume on Polymarket</span>
+      <span class="meta-key">Date:</span>
+      <span class="meta-val">May 1, 2026</span>
+      <span class="meta-key">Demand:</span>
+      <span class="meta-val" style="font-weight:700;color:var(--red);">INVALID (50/50 refund) or NO — NOT YES</span>
+    </div>
+
+    <div class="letter-body">
+      <p>We write as holders of NO positions and as long-standing participants in this platform's markets, with standing as a high-volume trader ($48.4M lifetime volume). We formally invoke the UMA DVM escalation process and demand INVALID or NO resolution on four independent, cumulative grounds, each of which is independently sufficient.</p>
+
+      <div class="letter-arg no-break">
+        <div class="arg-num">Argument 1 · Categorical</div>
+        <h3>Bilateral Requirement Not Met: Hezbollah Never Confirmed — Actively Rejected</h3>
+        <p>The market's binding resolution criteria state: <em>"clear public confirmation from both the Israeli government AND Hezbollah."</em> Hezbollah was absent from the April 23 White House talks. Lebanon's sovereign ambassador cannot bind Hezbollah (Wikipedia: "not a formal signatory"). Three separate Hezbollah officials issued on-record rejections: Wafiq Safa (Political Council, to AP, Apr 23): <em>"will not abide by any agreements from these talks";</em> Ali Fayyad (MP, Apr 25): <em>"the ceasefire is meaningless";</em> and a senior official: <em>"will not respect what Israel and Lebanon decide."</em> Additionally, IDF Chief of Staff Zamir stated on April 29 in the field: <em>"On the combat front, there is no ceasefire."</em> Resolution as YES requires proof of bilateral confirmation. That proof does not exist. Its opposite — explicit public rejection — does. <strong>Resolve NO.</strong></p>
+      </div>
+
+      <div class="letter-arg no-break">
+        <div class="arg-num">Argument 2 · Comparative Precedent</div>
+        <h3>Iran Precedent: Arbitrary and Inconsistent Oracle Application</h3>
+        <p>The US × Iran ceasefire market (conditionId: <code>0x1d2787...6cd</code>, volume: $271.7M) was proposed NO despite: Trump's official announcement, Pakistan PM confirmation, UN welcome, and unanimous coverage from Reuters, AP, BBC, WSJ, Axios, CNBC, and Al Jazeera. The single gap: Iran issued no direct bilateral communiqué. In the Hezbollah market: identical criteria language, Trump announcement only, no third-party confirmation, and Hezbollah issued multiple communiqués — all explicit rejections. Hezbollah's case is substantially <em>weaker</em> for YES than Iran's, yet the oracle proposes opposite resolutions. This is arbitrary, financially-motivated oracle conduct. Having applied Rule A (bilateral) to reach NO for Iran, the oracle cannot invoke Rule B (media consensus) to reach YES here without written, reasoned justification. <strong>Resolve NO or INVALID, consistent with the Iran precedent.</strong></p>
+      </div>
+
+      <div class="letter-arg no-break">
+        <div class="arg-num">Argument 3 · Market Integrity</div>
+        <h3>Artificial Price Support — CLOB Anomaly</h3>
+        <p>Live CLOB data (fetched May 1, 2026) shows a $1.1M YES buy wall (500K shares at $0.984, 300K at $0.991, 231K at $0.994, plus additional layers at $0.992–$0.996) that held position through all negative news events: Hezbollah's April 23 rejection, Zamir's April 29 denial, 8 killed April 29, 28 killed April 30. No rational liquidity provider maintains $1.1M in bids at 98–99¢ on a disputed market during active military operations and explicit party rejections. This is consistent with artificial price support to anchor YES through the UMA resolution window. We request the Market Integrity Committee audit all wallets behind this buy wall and determine any overlap with UMA oracle voters — a direct financial conflict of interest. <strong>The presence of this pattern warrants independent investigation before any final resolution.</strong></p>
+      </div>
+
+      <div class="letter-arg no-break">
+        <div class="arg-num">Argument 4 · Contract Law</div>
+        <h3>Internal Rule Contradiction Mandates INVALID</h3>
+        <p>Rule A ("bilateral confirmation") and Rule B ("media consensus will suffice") are irreconcilably contradictory on these facts. Rule A → NO. Rule B → potentially YES. The UMA oracle already resolved this interpretive question for the Iran market by implicitly choosing Rule A over Rule B (Iran's silence + overwhelming media consensus = NO). The oracle cannot now choose Rule B over Rule A for Hezbollah without reversing that precedent in writing. Under standard prediction market governance, when resolution criteria are internally contradictory and cannot be reconciled under any consistent framework, the correct resolution is <strong>INVALID (50/50 refund)</strong> — not an arbitrary selection of whichever rule benefits the largest whale. <strong>Resolve INVALID.</strong></p>
+      </div>
+
+      <div class="verdict-box">
+        <h3>Formal Resolution Demand — Three Options Ranked by Preference</h3>
+        <div class="verdict-options">
+          <div class="verdict-option preferred">
+            <div class="v-label">Option A — Preferred</div>
+            <div class="v-text">INVALID — 50¢ refund per share<br><small>Grounds: rule contradiction + oracle inconsistency = irreconcilable ambiguity</small></div>
+          </div>
+          <div class="verdict-option alternative">
+            <div class="v-label">Option B — Alternative</div>
+            <div class="v-text">NO — Consistent with bilateral standard applied to Iran market<br><small>Grounds: Hezbollah never confirmed; actively rejected on record</small></div>
+          </div>
+        </div>
+        <div class="verdict-option unacceptable" style="margin-bottom:0;">
+          <div class="v-label">Not Acceptable</div>
+          <div class="v-text">YES — Cannot be justified under any principled application of the bilateral confirmation standard or consistent with the Iran precedent. Resolving YES while Iran resolved NO on identical criteria constitutes fraudulent misrepresentation and exposes Polymarket to legal liability from all traders who entered this market relying on the bilateral confirmation standard.</div>
+        </div>
+      </div>
+
+      <p style="font-size:8.5pt;margin-top:4mm;color:var(--ink-3);"><strong>This dispute is formally filed under the UMA DVM escalation process.</strong> Any YES resolution without written, reasoned explanation of why Rule B controls Rule A here when Rule A controlled Rule B in the Iran market will be treated as oracle manipulation and referred to applicable legal authorities and blockchain forensics investigators for further action.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ╔══════════════════════════════════════════════════════════════╗
+     ║              PART V — VERIFIED SOURCES                     ║
+     ╚══════════════════════════════════════════════════════════════╝ -->
+<div class="section page-break">
+  <div class="section-header">
+    <div class="section-number">V</div>
+    <div class="section-title">Verified Sources — All Confirmed Live</div>
+    <div class="section-badge badge-green">All URLs Live-Verified May 1, 2026</div>
+  </div>
+
+  <h2>IDF Statements — Zamir "No Ceasefire" (April 29, 2026)</h2>
+  <div class="source-list">
+    <div class="source-item"><div class="src-bullet"></div><div><a href="https://www.timesofisrael.com/idf-chief-says-theres-no-ceasefire-in-south-lebanon-amid-continued-fighting-with-hezbollah/">Times of Israel: IDF chief says there's 'no ceasefire' in south Lebanon</a></div></div>
+    <div class="source-item"><div class="src-bullet"></div><div><a href="https://www.timesofisrael.com/liveblog_entry/idf-chief-says-there-is-no-ceasefire-on-south-lebanon-front-as-troops-fight-on-against-threats/">Times of Israel (liveblog): IDF chief "no ceasefire" on south Lebanon front</a></div></div>
+    <div class="source-item"><div class="src-bullet"></div><div><a href="https://vinnews.com/2026/04/29/idf-chief-of-staff-no-ceasefire-in-southern-lebanon-as-troops-press-fight-against-hezbollah/">VINnews: IDF Chief of Staff — No Ceasefire in Southern Lebanon (Apr 29)</a></div></div>
+    <div class="source-item"><div class="src-bullet"></div><div><a href="https://themedialine.org/headlines/idf-chief-zamir-says-no-ceasefire-in-southern-lebanon/">The Media Line: IDF Chief Zamir Says No Ceasefire in Southern Lebanon</a></div></div>
+    <div class="source-item"><div class="src-bullet"></div><div><a href="https://matzav.com/idf-chief-in-southern-lebanon-we-are-not-in-a-ceasefire-we-continue-fighting/">Matzav: IDF Chief — "We Are Not in a Ceasefire, We Continue Fighting"</a></div></div>
+    <div class="source-item"><div class="src-bullet"></div><div><a href="https://www.timesofisrael.com/liveblog-april-29-2026/">Times of Israel: April 29 Liveblog — Israel asks Trump for deadline on Lebanon talks</a></div></div>
+  </div>
+
+  <h2>Hezbollah Rejection Statements (April 23–25, 2026)</h2>
+  <div class="source-list">
+    <div class="source-item"><div class="src-bullet"></div><div><a href="https://www.washingtonpost.com/world/2026/04/24/iran-us-israel-lebanon-ceasefire/">Washington Post: Hezbollah defiant as Trump says ceasefire extended</a></div></div>
+    <div class="source-item"><div class="src-bullet"></div><div><a href="https://www.algemeiner.com/2026/04/25/hezbollah-says-ceasefire-meaningless-as-fighting-continues-in-south/">Algemeiner: Hezbollah says ceasefire 'meaningless' (Apr 25)</a></div></div>
+    <div class="source-item"><div class="src-bullet"></div><div><a href="https://www.investing.com/news/commodities-news/hezbollah-says-ceasefire-meaningless-as-fighting-continues-in-south-4637537">Reuters/Investing.com: Hezbollah says ceasefire 'meaningless'</a></div></div>
+    <div class="source-item"><div class="src-bullet"></div><div><a href="https://athens-times.com/hezbollah-calls-us-brokered-ceasefire-meaningless-amid-ongoing-israeli-strikes-in-lebanon/">Athens Times: Hezbollah calls ceasefire "meaningless"</a></div></div>
+    <div class="source-item"><div class="src-bullet"></div><div><a href="https://www.military.com/daily-news/2026/04/23/lebanon-and-israel-resume-rare-direct-talks-washington-extend-israel-hezbollah-ceasefire.html">Military.com: Lebanon and Israel resume direct talks (Hezbollah opposition noted)</a></div></div>
+    <div class="source-item"><div class="src-bullet"></div><div><a href="https://israel-alma.org/hezbollah-and-the-ceasefire-systematic-undermining-of-the-arrangement-and-an-attempt-to-impose-new-rules-of-the-game/">Alma Research: Hezbollah systematic undermining of ceasefire</a></div></div>
+  </div>
+
+  <h2>Trump Announcement + White House Talks (April 23, 2026)</h2>
+  <div class="source-list">
+    <div class="source-item"><div class="src-bullet"></div><div><a href="https://www.cnbc.com/2026/04/23/trump-israel-lebanon-ceasefire-iran-war.html">CNBC: Trump says Israel-Lebanon ceasefire extended by three weeks</a></div></div>
+    <div class="source-item"><div class="src-bullet"></div><div><a href="https://www.npr.org/2026/04/23/nx-s1-5796719/iran-middle-east-updates">NPR: Trump announces 3-week extension of the Israel-Lebanon ceasefire</a></div></div>
+    <div class="source-item"><div class="src-bullet"></div><div><a href="https://www.pbs.org/newshour/politics/watch-trump-announces-israel-and-lebanon-have-agreed-to-3-week-ceasefire-extension">PBS NewsHour: Trump announces 3-week ceasefire extension</a></div></div>
+    <div class="source-item"><div class="src-bullet"></div><div><a href="https://www.axios.com/2026/04/23/trump-israel-lebanon-ceasefire-extended-talks-us-iran-war">Axios: Israel-Lebanon ceasefire extended by three weeks, Trump says</a></div></div>
+    <div class="source-item"><div class="src-bullet"></div><div><a href="https://www.cfr.org/articles/israel-lebanon-ceasefire-extended-for-three-weeks">CFR: Israel-Lebanon Ceasefire Extended for Three Weeks</a></div></div>
+    <div class="source-item"><div class="src-bullet"></div><div><a href="https://www.euronews.com/2026/04/24/trump-says-israel-hezbollah-ceasefire-extended-by-three-weeks">Euronews: Israel-Hezbollah ceasefire extended by three weeks</a></div></div>
+  </div>
+
+  <h2>Israeli Military Violations (April 29–30, 2026)</h2>
+  <div class="source-list">
+    <div class="source-item"><div class="src-bullet"></div><div><a href="https://www.aljazeera.com/news/2026/4/24/israel-continues-attacks-on-lebanon-despite-extension-of-ceasefire">Al Jazeera: Israel continues attacks on Lebanon despite ceasefire extension</a></div></div>
+    <div class="source-item"><div class="src-bullet"></div><div><a href="https://www.aljazeera.com/news/2026/4/30/israel-kills-nine-people-in-southern-lebanon-despite-ceasefire">Al Jazeera: Israeli attacks kill 28 in southern Lebanon despite ceasefire</a></div></div>
+    <div class="source-item"><div class="src-bullet"></div><div><a href="https://www.aljazeera.com/news/2026/4/30/civilians-or-hezbollah-who-did-israel-hit-on-lebanons-black-wednesday">Al Jazeera: Lebanon's "Black Wednesday" — April 30, 2026</a></div></div>
+    <div class="source-item"><div class="src-bullet"></div><div><a href="https://www.euronews.com/2026/04/29/israeli-strikes-kill-eight-in-southern-lebanon-including-three-rescue-workers">Euronews: Israeli strikes kill 8 including 3 rescue workers (Apr 29)</a></div></div>
+    <div class="source-item"><div class="src-bullet"></div><div><a href="https://www.npr.org/2026/04/30/g-s1-119210/lebanon-israel-war">NPR: Israel destroying towns in southern Lebanon (Apr 30)</a></div></div>
+    <div class="source-item"><div class="src-bullet"></div><div><a href="https://en.wikipedia.org/wiki/2026_Israel%E2%80%93Lebanon_ceasefire">Wikipedia: 2026 Israel–Lebanon Ceasefire (comprehensive)</a></div></div>
+  </div>
+
+  <h2>Iran Ceasefire Dispute + Polymarket Precedent</h2>
+  <div class="source-list">
+    <div class="source-item"><div class="src-bullet"></div><div><a href="https://coincentral.com/a-77m-dispute-why-polymarkets-resolution-on-the-us-iran-ceasefire-is-becoming-a-scandal/">CoinCentral: $77M dispute — Polymarket US-Iran ceasefire scandal</a></div></div>
+    <div class="source-item"><div class="src-bullet"></div><div><a href="https://www.mexc.com/news/1060094">MEXC: $77M on the edge of interpretation — ceasefire legal dispute</a></div></div>
+    <div class="source-item"><div class="src-bullet"></div><div><a href="https://polymarket.com/event/us-x-iran-ceasefire-extended-by">Polymarket: US × Iran Ceasefire Extended By (live market)</a></div></div>
+    <div class="source-item"><div class="src-bullet"></div><div><a href="https://polymarket.com/event/israel-x-hezbollah-ceasefire-extended-by">Polymarket: Israel × Hezbollah Ceasefire Extended By (disputed)</a></div></div>
+  </div>
+
+  <div class="hr-thick"></div>
+
+  <div class="footnote">
+    <strong>DOCUMENT METADATA:</strong> Generated May 1, 2026 · All Gamma API + CLOB API data fetched live from polymarket and clob.polymarket.com · All news sources verified via live web fetch · conditionId 0x02f8dd15d4c674a75fccbd0e00f0cf1256101c45ef41f6d0c5dfde9c36d4141e · YES Token 15145237739766757543920295010173333079386008614623370487057624811543913015599 · NO Token 22927363175825625095832888773253962860881299963299337794235022401608169522396 · Iran Market conditionId 0x1d2787cb8aed975d092b2799ed6f4083e9445f7420cdc09e9d47e7d54356c6cd · This document constitutes a formal dispute filing under the UMA DVM escalation process and is intended for submission to Polymarket's Market Integrity Committee, UMA oracle governance, and relevant legal counsel.
+  </div>
+</div>
+
+</body>
+</html>

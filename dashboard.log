@@ -1,0 +1,1132 @@
+
+  Polymarket Live  →  http://localhost:8000
+
+Loaded 2000 markets from DB (632 categories inferred)
+[fetch] 1160 unique markets from 20 tasks
+[12:57:40] cache=2571 changed=0 new=0 clients=0
+[opening] fetching true open prices for 1224 markets (concurrency=20)…
+[opening] done — 1082/1224 updated
+[drift] verifying 24h prices for 575 markets…
+[drift] updated 24h prices for 575 markets
+[signals] broadcast 5 top signals
+[fetch] 1160 unique markets from 20 tasks
+[12:58:10] cache=2571 changed=0 new=0 clients=0
+[fetch] 1160 unique markets from 20 tasks
+[12:58:41] cache=2571 changed=0 new=0 clients=0
+[fetch] 1160 unique markets from 20 tasks
+[12:59:11] cache=2571 changed=0 new=0 clients=0
+[fetch] 1160 unique markets from 20 tasks
+[12:59:42] cache=2571 changed=0 new=0 clients=0
+[fetch] 1160 unique markets from 20 tasks
+[13:00:12] cache=2571 changed=0 new=0 clients=0
+[fetch] 1160 unique markets from 20 tasks
+[13:00:43] cache=2571 changed=0 new=0 clients=0
+[fetch] 1159 unique markets from 20 tasks
+[13:01:14] cache=2644 changed=79 new=47 clients=0
+[fetch] 1160 unique markets from 20 tasks
+[13:01:44] cache=2650 changed=62 new=6 clients=0
+[fetch] 1158 unique markets from 20 tasks
+[13:02:15] cache=2675 changed=219 new=14 clients=0
+[fetch] 1158 unique markets from 20 tasks
+[13:02:46] cache=2675 changed=0 new=0 clients=0
+[signals] broadcast 2 top signals
+[fetch] 1158 unique markets from 20 tasks
+[13:03:17] cache=2675 changed=0 new=0 clients=0
+[signals] broadcast 2 top signals
+[fetch] 1158 unique markets from 20 tasks
+[13:03:47] cache=2675 changed=0 new=0 clients=0
+[fetch] 1158 unique markets from 20 tasks
+[13:04:18] cache=2675 changed=0 new=0 clients=0
+[signals] broadcast 2 top signals
+[fetch] 1158 unique markets from 20 tasks
+[13:04:48] cache=2675 changed=0 new=0 clients=0
+[signals] broadcast 2 top signals
+[fetch] 1158 unique markets from 20 tasks
+[13:05:19] cache=2675 changed=0 new=0 clients=0
+[signals] broadcast 2 top signals
+[fetch] 1158 unique markets from 20 tasks
+[13:05:52] cache=2675 changed=0 new=0 clients=0
+[signals] broadcast 2 top signals
+[fetch] 1159 unique markets from 20 tasks
+[13:06:23] cache=2726 changed=59 new=37 clients=0
+[signals] broadcast 2 top signals
+[fetch] 1159 unique markets from 20 tasks
+[13:06:54] cache=2733 changed=83 new=7 clients=0
+[fetch] 1158 unique markets from 20 tasks
+[13:07:24] cache=2745 changed=231 new=5 clients=0
+[signals] broadcast 2 top signals
+[opening] fetching true open prices for 1410 markets (concurrency=20)…
+[fetch] 1158 unique markets from 20 tasks
+[13:07:56] cache=2745 changed=0 new=0 clients=0
+[signals] broadcast 2 top signals
+[opening] done — 1398/1410 updated
+[fetch] 1158 unique markets from 20 tasks
+[13:08:26] cache=2745 changed=0 new=0 clients=0
+[signals] broadcast 2 top signals
+[fetch] 1158 unique markets from 20 tasks
+[13:08:57] cache=2745 changed=0 new=0 clients=0
+[signals] broadcast 2 top signals
+[fetch] 1158 unique markets from 20 tasks
+[13:09:28] cache=2745 changed=0 new=0 clients=0
+[signals] broadcast 3 top signals
+[fetch] 1158 unique markets from 20 tasks
+[13:09:58] cache=2745 changed=0 new=0 clients=0
+[signals] broadcast 3 top signals
+[signals] broadcast 3 top signals
+[fetch] 1158 unique markets from 20 tasks
+[13:10:29] cache=2745 changed=0 new=0 clients=0
+[signals] broadcast 3 top signals
+[fetch] 1158 unique markets from 20 tasks
+[13:10:59] cache=2745 changed=0 new=0 clients=0
+[signals] broadcast 3 top signals
+[fetch] 1158 unique markets from 20 tasks
+[13:11:30] cache=2786 changed=48 new=35 clients=0
+[signals] broadcast 5 top signals
+[fetch] 1158 unique markets from 20 tasks
+[13:12:00] cache=2793 changed=62 new=7 clients=0
+[fetch] 1158 unique markets from 20 tasks
+[13:12:31] cache=2804 changed=182 new=9 clients=0
+[signals] broadcast 5 top signals
+[fetch] 1158 unique markets from 20 tasks
+[13:13:03] cache=2804 changed=0 new=0 clients=0
+[signals] broadcast 5 top signals
+[fetch] 1158 unique markets from 20 tasks
+[13:13:33] cache=2804 changed=0 new=0 clients=0
+[signals] broadcast 5 top signals
+[fetch] 1158 unique markets from 20 tasks
+[13:14:04] cache=2804 changed=0 new=0 clients=0
+[signals] broadcast 5 top signals
+[fetch] 1158 unique markets from 20 tasks
+[13:14:34] cache=2804 changed=0 new=0 clients=0
+[fetch] 1158 unique markets from 20 tasks
+[13:15:05] cache=2804 changed=0 new=0 clients=0
+[signals] broadcast 5 top signals
+[fetch] 1158 unique markets from 20 tasks
+[13:15:35] cache=2804 changed=0 new=0 clients=0
+[signals] broadcast 5 top signals
+[fetch] 1158 unique markets from 20 tasks
+[13:16:06] cache=2804 changed=0 new=0 clients=0
+[signals] broadcast 5 top signals
+[fetch] 1154 unique markets from 20 tasks
+[13:16:36] cache=2830 changed=60 new=22 clients=0
+[signals] broadcast 5 top signals
+[fetch] 1159 unique markets from 20 tasks
+[13:17:07] cache=2834 changed=51 new=4 clients=1
+[signals] broadcast 5 top signals
+[fetch] 1158 unique markets from 20 tasks
+[13:17:37] cache=2843 changed=226 new=5 clients=1
+[signals] broadcast 5 top signals
+[fetch] 1158 unique markets from 20 tasks
+[13:18:09] cache=2843 changed=0 new=0 clients=1
+[opening] fetching true open prices for 1408 markets (concurrency=20)…
+[signals] broadcast 5 top signals
+[fetch] 1158 unique markets from 20 tasks
+[13:18:39] cache=2843 changed=0 new=0 clients=1
+[opening] done — 1396/1408 updated
+[signals] broadcast 5 top signals
+[fetch] 1158 unique markets from 20 tasks
+[13:19:10] cache=2843 changed=0 new=0 clients=1
+[signals] broadcast 5 top signals
+[fetch] 1158 unique markets from 20 tasks
+[13:19:40] cache=2843 changed=0 new=0 clients=1
+[signals] broadcast 5 top signals
+[fetch] 1158 unique markets from 20 tasks
+[13:20:11] cache=2843 changed=0 new=0 clients=1
+[fetch] 1158 unique markets from 20 tasks
+[13:20:41] cache=2843 changed=0 new=0 clients=1
+[fetch] 1158 unique markets from 20 tasks
+[13:21:12] cache=2843 changed=0 new=0 clients=1
+[fetch] 1158 unique markets from 20 tasks
+[13:21:42] cache=2872 changed=63 new=22 clients=0
+  [fetch] volume_24hr@0: [Errno 8] nodename nor servname provided, or not known
+  [fetch] volume_24hr@100: [Errno 8] nodename nor servname provided, or not known
+  [fetch] volume_24hr@300: [Errno 8] nodename nor servname provided, or not known
+  [fetch] volume_24hr@200: [Errno 8] nodename nor servname provided, or not known
+  [fetch] volume@0: [Errno 8] nodename nor servname provided, or not known
+  [fetch] volume@100: [Errno 8] nodename nor servname provided, or not known
+  [fetch] liquidity@0: [Errno 8] nodename nor servname provided, or not known
+  [fetch] volume@200: [Errno 8] nodename nor servname provided, or not known
+  [fetch] liquidity@100: [Errno 8] nodename nor servname provided, or not known
+  [fetch] start_date@0: [Errno 8] nodename nor servname provided, or not known
+  [fetch] start_date@100: [Errno 8] nodename nor servname provided, or not known
+  [fetch] end_date@100: [Errno 8] nodename nor servname provided, or not known
+  [fetch] end_date@0: [Errno 8] nodename nor servname provided, or not known
+  [fetch] end_date@200: [Errno 8] nodename nor servname provided, or not known
+  [fetch] end_date@400: [Errno 8] nodename nor servname provided, or not known
+  [fetch] end_date@300: [Errno 8] nodename nor servname provided, or not known
+  [fetch] competitive@100: [Errno 8] nodename nor servname provided, or not known
+  [fetch] competitive@0: [Errno 8] nodename nor servname provided, or not known
+  [fetch] open_interest@0: [Errno 8] nodename nor servname provided, or not known
+  [fetch] volume1wk@0: [Errno 8] nodename nor servname provided, or not known
+[fetch] 0 unique markets from 20 tasks
+[13:26:20] cache=2872 changed=0 new=0 clients=1
+[drift] verifying 24h prices for 814 markets…
+[opening] fetching true open prices for 1360 markets (concurrency=20)…
+  [fetch] volume_24hr@0: [Errno 8] nodename nor servname provided, or not known
+  [fetch] volume_24hr@200: [Errno 8] nodename nor servname provided, or not known
+  [fetch] volume_24hr@100: [Errno 8] nodename nor servname provided, or not known
+  [fetch] volume@0: [Errno 8] nodename nor servname provided, or not known
+  [fetch] volume_24hr@300: [Errno 8] nodename nor servname provided, or not known
+  [fetch] volume@100: [Errno 8] nodename nor servname provided, or not known
+  [fetch] volume@200: [Errno 8] nodename nor servname provided, or not known
+  [fetch] liquidity@0: [Errno 8] nodename nor servname provided, or not known
+  [fetch] liquidity@100: [Errno 8] nodename nor servname provided, or not known
+  [fetch] start_date@0: [Errno 8] nodename nor servname provided, or not known
+  [fetch] start_date@100: [Errno 8] nodename nor servname provided, or not known
+  [fetch] end_date@0: [Errno 8] nodename nor servname provided, or not known
+  [fetch] end_date@100: [Errno 8] nodename nor servname provided, or not known
+  [fetch] end_date@300: [Errno 8] nodename nor servname provided, or not known
+  [fetch] end_date@200: [Errno 8] nodename nor servname provided, or not known
+  [fetch] end_date@400: [Errno 8] nodename nor servname provided, or not known
+  [fetch] competitive@0: [Errno 8] nodename nor servname provided, or not known
+  [fetch] competitive@100: [Errno 8] nodename nor servname provided, or not known
+  [fetch] volume1wk@0: [Errno 8] nodename nor servname provided, or not known
+  [fetch] open_interest@0: [Errno 8] nodename nor servname provided, or not known
+[fetch] 0 unique markets from 20 tasks
+[13:33:26] cache=2872 changed=0 new=0 clients=1
+[fetch] 1157 unique markets from 20 tasks
+[13:35:54] cache=2947 changed=473 new=58 clients=1
+[signals] broadcast 5 top signals
+[fetch] 1157 unique markets from 20 tasks
+[13:36:34] cache=2947 changed=0 new=0 clients=1
+[fetch] 1157 unique markets from 20 tasks
+[13:37:06] cache=2981 changed=124 new=28 clients=1
+[fetch] 1157 unique markets from 20 tasks
+[13:37:36] cache=2981 changed=0 new=0 clients=1
+[fetch] 1157 unique markets from 20 tasks
+[13:38:07] cache=2981 changed=0 new=0 clients=1
+[fetch] 1157 unique markets from 20 tasks
+[13:38:38] cache=2981 changed=0 new=0 clients=1
+[fetch] 1157 unique markets from 20 tasks
+[13:39:09] cache=2981 changed=0 new=0 clients=1
+[fetch] 1157 unique markets from 20 tasks
+[13:39:39] cache=2981 changed=0 new=0 clients=1
+[signals] broadcast 5 top signals
+[fetch] 1157 unique markets from 20 tasks
+[13:40:10] cache=2981 changed=0 new=0 clients=1
+[fetch] 1157 unique markets from 20 tasks
+[13:40:41] cache=2981 changed=0 new=0 clients=1
+[signals] broadcast 5 top signals
+[fetch] 1163 unique markets from 20 tasks
+[13:41:11] cache=2988 changed=186 new=5 clients=1
+[fetch] 1158 unique markets from 20 tasks
+[13:41:43] cache=3020 changed=77 new=22 clients=1
+[signals] broadcast 5 top signals
+[fetch] 1160 unique markets from 20 tasks
+[13:42:14] cache=3023 changed=48 new=3 clients=1
+[signals] broadcast 5 top signals
+[fetch] 1160 unique markets from 20 tasks
+[13:42:45] cache=3023 changed=0 new=0 clients=1
+[signals] broadcast 5 top signals
+[fetch] 1160 unique markets from 20 tasks
+[13:43:15] cache=3023 changed=0 new=0 clients=1
+[signals] broadcast 5 top signals
+[opening] fetching true open prices for 1544 markets (concurrency=20)…
+[fetch] 1160 unique markets from 20 tasks
+[13:43:46] cache=3023 changed=0 new=0 clients=1
+[signals] broadcast 5 top signals
+[opening] done — 1532/1544 updated
+[fetch] 1160 unique markets from 20 tasks
+[13:44:17] cache=3023 changed=0 new=0 clients=1
+[fetch] 1160 unique markets from 20 tasks
+[13:44:48] cache=3023 changed=0 new=0 clients=1
+[fetch] 1160 unique markets from 20 tasks
+[13:45:18] cache=3023 changed=0 new=0 clients=1
+[signals] broadcast 5 top signals
+[fetch] 1160 unique markets from 20 tasks
+[13:45:49] cache=3023 changed=0 new=0 clients=1
+[signals] broadcast 5 top signals
+[fetch] 1157 unique markets from 20 tasks
+[13:46:19] cache=3031 changed=196 new=7 clients=1
+[fetch] 1160 unique markets from 20 tasks
+[13:46:51] cache=3073 changed=72 new=37 clients=1
+[signals] broadcast 5 top signals
+[fetch] 1160 unique markets from 20 tasks
+[13:47:22] cache=3076 changed=44 new=1 clients=1
+[signals] broadcast 5 top signals
+[fetch] 1160 unique markets from 20 tasks
+[13:47:53] cache=3076 changed=0 new=0 clients=1
+[signals] broadcast 5 top signals
+[fetch] 1160 unique markets from 20 tasks
+[13:48:24] cache=3076 changed=0 new=0 clients=1
+[signals] broadcast 5 top signals
+[fetch] 1160 unique markets from 20 tasks
+[13:48:55] cache=3076 changed=0 new=0 clients=1
+[signals] broadcast 5 top signals
+[fetch] 1160 unique markets from 20 tasks
+[13:49:25] cache=3076 changed=0 new=0 clients=1
+[signals] broadcast 5 top signals
+[fetch] 1160 unique markets from 20 tasks
+[13:49:56] cache=3076 changed=0 new=0 clients=1
+[signals] broadcast 5 top signals
+[fetch] 1160 unique markets from 20 tasks
+[13:50:27] cache=3076 changed=0 new=0 clients=1
+[signals] broadcast 5 top signals
+[fetch] 1160 unique markets from 20 tasks
+[13:50:57] cache=3076 changed=0 new=0 clients=1
+[signals] broadcast 5 top signals
+[fetch] 1195 unique markets from 20 tasks
+[13:51:28] cache=3183 changed=249 new=70 clients=1
+[fetch] 1194 unique markets from 20 tasks
+[13:51:59] cache=3216 changed=107 new=28 clients=1
+[fetch] 1194 unique markets from 20 tasks
+[13:52:30] cache=3216 changed=0 new=0 clients=1
+[signals] broadcast 5 top signals
+[fetch] 1194 unique markets from 20 tasks
+[13:53:01] cache=3216 changed=0 new=0 clients=1
+[signals] broadcast 5 top signals
+[fetch] 1194 unique markets from 20 tasks
+[13:53:31] cache=3216 changed=0 new=0 clients=1
+[signals] broadcast 5 top signals
+[opening] fetching true open prices for 1570 markets (concurrency=20)…
+[fetch] 1194 unique markets from 20 tasks
+[13:54:02] cache=3216 changed=0 new=0 clients=1
+[signals] broadcast 5 top signals
+[opening] done — 1558/1570 updated
+[fetch] 1194 unique markets from 20 tasks
+[13:54:33] cache=3216 changed=0 new=0 clients=1
+[signals] broadcast 5 top signals
+[fetch] 1194 unique markets from 20 tasks
+[13:55:04] cache=3216 changed=0 new=0 clients=1
+[signals] broadcast 5 top signals
+[fetch] 1194 unique markets from 20 tasks
+[13:55:35] cache=3216 changed=0 new=0 clients=1
+[signals] broadcast 5 top signals
+[fetch] 1194 unique markets from 20 tasks
+[13:56:05] cache=3216 changed=0 new=0 clients=1
+[signals] broadcast 5 top signals
+[fetch] 1157 unique markets from 20 tasks
+[13:56:36] cache=3223 changed=217 new=4 clients=1
+[signals] broadcast 5 top signals
+[fetch] 1158 unique markets from 20 tasks
+[13:57:08] cache=3252 changed=106 new=24 clients=1
+[signals] broadcast 5 top signals
+[fetch] 1158 unique markets from 20 tasks
+[13:57:39] cache=3252 changed=0 new=0 clients=1
+[signals] broadcast 5 top signals
+[fetch] 1158 unique markets from 20 tasks
+[13:58:09] cache=3252 changed=0 new=0 clients=1
+[signals] broadcast 5 top signals
+[fetch] 1158 unique markets from 20 tasks
+[13:58:40] cache=3252 changed=0 new=0 clients=1
+[signals] broadcast 5 top signals
+[fetch] 1158 unique markets from 20 tasks
+[13:59:11] cache=3252 changed=0 new=0 clients=1
+[signals] broadcast 5 top signals
+[fetch] 1158 unique markets from 20 tasks
+[13:59:42] cache=3252 changed=0 new=0 clients=1
+[signals] broadcast 5 top signals
+[fetch] 1158 unique markets from 20 tasks
+[14:00:17] cache=3252 changed=0 new=0 clients=1
+[signals] broadcast 5 top signals
+[fetch] 1158 unique markets from 20 tasks
+[14:00:47] cache=3252 changed=0 new=0 clients=1
+[signals] broadcast 5 top signals
+[fetch] 1158 unique markets from 20 tasks
+[14:01:18] cache=3252 changed=0 new=0 clients=1
+[fetch] 1151 unique markets from 20 tasks
+[14:01:49] cache=3339 changed=234 new=68 clients=1
+[fetch] 1155 unique markets from 20 tasks
+[14:02:20] cache=3371 changed=88 new=25 clients=1
+[fetch] 1155 unique markets from 20 tasks
+[14:02:51] cache=3371 changed=0 new=0 clients=1
+[fetch] 1155 unique markets from 20 tasks
+[14:03:22] cache=3371 changed=0 new=0 clients=1
+[drift] verifying 24h prices for 1243 markets…
+[fetch] 1155 unique markets from 20 tasks
+[14:03:53] cache=3371 changed=0 new=0 clients=1
+[drift] updated 24h prices for 1243 markets
+[fetch] 1155 unique markets from 20 tasks
+[14:04:23] cache=3371 changed=0 new=0 clients=1
+[opening] fetching true open prices for 1644 markets (concurrency=20)…
+[fetch] 1155 unique markets from 20 tasks
+[14:04:54] cache=3371 changed=0 new=0 clients=1
+[opening] done — 1632/1644 updated
+[fetch] 1155 unique markets from 20 tasks
+[14:05:25] cache=3371 changed=0 new=0 clients=1
+[fetch] 1155 unique markets from 20 tasks
+[14:05:56] cache=3371 changed=0 new=0 clients=1
+[fetch] 1155 unique markets from 20 tasks
+[14:06:26] cache=3371 changed=0 new=0 clients=1
+[fetch] 1159 unique markets from 20 tasks
+[14:07:00] cache=3379 changed=248 new=7 clients=1
+[fetch] 1158 unique markets from 20 tasks
+[14:07:31] cache=3412 changed=85 new=28 clients=1
+[fetch] 1158 unique markets from 20 tasks
+[14:08:03] cache=3412 changed=0 new=0 clients=1
+[fetch] 1158 unique markets from 20 tasks
+[14:08:34] cache=3412 changed=0 new=0 clients=1
+[fetch] 1158 unique markets from 20 tasks
+[14:09:04] cache=3412 changed=0 new=0 clients=1
+[fetch] 1158 unique markets from 20 tasks
+[14:09:35] cache=3412 changed=0 new=0 clients=1
+[fetch] 1158 unique markets from 20 tasks
+[14:10:06] cache=3412 changed=0 new=0 clients=1
+[fetch] 1158 unique markets from 20 tasks
+[14:10:36] cache=3412 changed=0 new=0 clients=1
+[fetch] 1158 unique markets from 20 tasks
+[14:11:07] cache=3412 changed=0 new=0 clients=1
+[fetch] 1158 unique markets from 20 tasks
+[14:11:38] cache=3412 changed=0 new=0 clients=1
+[fetch] 1161 unique markets from 20 tasks
+[14:12:09] cache=3438 changed=275 new=20 clients=1
+[fetch] 1161 unique markets from 20 tasks
+[14:12:41] cache=3438 changed=0 new=0 clients=1
+[fetch] 1161 unique markets from 20 tasks
+[14:13:12] cache=3438 changed=0 new=0 clients=1
+[fetch] 1161 unique markets from 20 tasks
+[14:13:43] cache=3438 changed=0 new=0 clients=1
+[fetch] 1161 unique markets from 20 tasks
+[14:14:13] cache=3438 changed=0 new=0 clients=1
+[fetch] 1161 unique markets from 20 tasks
+[14:14:44] cache=3438 changed=0 new=0 clients=1
+[opening] fetching true open prices for 1660 markets (concurrency=20)…
+[fetch] 1161 unique markets from 20 tasks
+[14:15:15] cache=3438 changed=0 new=0 clients=1
+[opening] done — 1648/1660 updated
+[fetch] 1161 unique markets from 20 tasks
+[14:15:46] cache=3438 changed=0 new=0 clients=1
+[fetch] 1161 unique markets from 20 tasks
+[14:16:16] cache=3438 changed=0 new=0 clients=1
+[fetch] 1157 unique markets from 20 tasks
+[14:16:47] cache=3442 changed=17 new=3 clients=1
+[fetch] 1163 unique markets from 20 tasks
+[14:17:18] cache=3468 changed=300 new=22 clients=1
+[fetch] 1163 unique markets from 20 tasks
+[14:17:51] cache=3468 changed=0 new=0 clients=1
+[fetch] 1163 unique markets from 20 tasks
+[14:18:21] cache=3468 changed=0 new=0 clients=1
+[fetch] 1163 unique markets from 20 tasks
+[14:18:52] cache=3468 changed=0 new=0 clients=1
+[fetch] 1163 unique markets from 20 tasks
+[14:19:23] cache=3468 changed=0 new=0 clients=1
+[fetch] 1163 unique markets from 20 tasks
+[14:19:54] cache=3468 changed=0 new=0 clients=1
+[fetch] 1163 unique markets from 20 tasks
+[14:20:25] cache=3468 changed=0 new=0 clients=1
+[fetch] 1163 unique markets from 20 tasks
+[14:20:56] cache=3468 changed=0 new=0 clients=1
+[fetch] 1163 unique markets from 20 tasks
+[14:21:27] cache=3468 changed=0 new=0 clients=1
+[fetch] 1159 unique markets from 20 tasks
+[14:21:58] cache=3470 changed=17 new=2 clients=1
+[fetch] 1162 unique markets from 20 tasks
+[14:22:29] cache=3491 changed=248 new=17 clients=1
+[fetch] 1162 unique markets from 20 tasks
+[14:23:00] cache=3491 changed=0 new=0 clients=1
+[fetch] 1162 unique markets from 20 tasks
+[14:23:32] cache=3491 changed=0 new=0 clients=1
+[fetch] 1162 unique markets from 20 tasks
+[14:24:02] cache=3491 changed=0 new=0 clients=1
+[fetch] 1162 unique markets from 20 tasks
+[14:24:33] cache=3491 changed=0 new=0 clients=1
+[fetch] 1162 unique markets from 20 tasks
+[14:25:04] cache=3491 changed=0 new=0 clients=1
+[fetch] 1162 unique markets from 20 tasks
+[14:25:35] cache=3491 changed=0 new=0 clients=1
+[opening] fetching true open prices for 1655 markets (concurrency=20)…
+[fetch] 1162 unique markets from 20 tasks
+[14:26:06] cache=3491 changed=0 new=0 clients=1
+[opening] done — 1643/1655 updated
+[fetch] 1162 unique markets from 20 tasks
+[14:26:37] cache=3491 changed=0 new=0 clients=0
+[fetch] 1161 unique markets from 20 tasks
+[14:27:07] cache=3493 changed=26 new=2 clients=0
+[fetch] 1160 unique markets from 20 tasks
+[14:27:38] cache=3513 changed=288 new=16 clients=0
+[fetch] 1160 unique markets from 20 tasks
+[14:28:10] cache=3513 changed=0 new=0 clients=0
+[fetch] 1160 unique markets from 20 tasks
+[14:28:41] cache=3513 changed=0 new=0 clients=0
+[fetch] 1160 unique markets from 20 tasks
+[14:29:11] cache=3513 changed=0 new=0 clients=0
+[fetch] 1160 unique markets from 20 tasks
+[14:29:42] cache=3513 changed=0 new=0 clients=0
+[fetch] 1160 unique markets from 20 tasks
+[14:30:13] cache=3513 changed=0 new=0 clients=0
+[fetch] 1160 unique markets from 20 tasks
+[14:30:44] cache=3513 changed=0 new=0 clients=0
+[fetch] 1160 unique markets from 20 tasks
+[14:31:14] cache=3513 changed=0 new=0 clients=0
+[fetch] 1160 unique markets from 20 tasks
+[14:31:45] cache=3513 changed=0 new=0 clients=0
+[fetch] 1160 unique markets from 20 tasks
+[14:32:16] cache=3517 changed=60 new=4 clients=0
+[fetch] 1224 unique markets from 20 tasks
+[14:32:46] cache=3583 changed=221 new=40 clients=0
+[fetch] 1224 unique markets from 20 tasks
+[14:33:18] cache=3583 changed=0 new=0 clients=0
+[fetch] 1224 unique markets from 20 tasks
+[14:33:51] cache=3583 changed=0 new=0 clients=0
+[drift] verifying 24h prices for 1095 markets…
+[fetch] 1224 unique markets from 20 tasks
+[14:34:22] cache=3583 changed=0 new=0 clients=0
+[drift] updated 24h prices for 1095 markets
+[fetch] 1224 unique markets from 20 tasks
+[14:34:53] cache=3583 changed=0 new=0 clients=0
+[fetch] 1224 unique markets from 20 tasks
+[14:35:23] cache=3583 changed=0 new=0 clients=0
+[fetch] 1224 unique markets from 20 tasks
+[14:35:54] cache=3583 changed=0 new=0 clients=0
+[opening] fetching true open prices for 1700 markets (concurrency=20)…
+[fetch] 1224 unique markets from 20 tasks
+[14:36:24] cache=3583 changed=0 new=0 clients=0
+[opening] done — 1687/1700 updated
+[fetch] 1221 unique markets from 20 tasks
+[14:36:55] cache=3584 changed=19 new=1 clients=0
+[fetch] 1224 unique markets from 20 tasks
+[14:37:26] cache=3607 changed=85 new=21 clients=0
+[fetch] 1161 unique markets from 20 tasks
+[14:37:57] cache=3615 changed=227 new=6 clients=0
+[fetch] 1161 unique markets from 20 tasks
+[14:38:28] cache=3615 changed=0 new=0 clients=0
+[fetch] 1161 unique markets from 20 tasks
+[14:38:59] cache=3615 changed=0 new=0 clients=0
+[fetch] 1161 unique markets from 20 tasks
+[14:39:30] cache=3615 changed=0 new=0 clients=0
+[fetch] 1161 unique markets from 20 tasks
+[14:40:01] cache=3615 changed=0 new=0 clients=0
+[fetch] 1161 unique markets from 20 tasks
+[14:40:32] cache=3615 changed=0 new=0 clients=0
+[fetch] 1161 unique markets from 20 tasks
+[14:41:03] cache=3615 changed=0 new=0 clients=0
+[fetch] 1161 unique markets from 20 tasks
+[14:41:34] cache=3615 changed=0 new=0 clients=0
+[fetch] 1160 unique markets from 20 tasks
+[14:42:04] cache=3617 changed=17 new=2 clients=0
+[fetch] 1159 unique markets from 20 tasks
+[14:42:35] cache=3640 changed=86 new=19 clients=0
+[fetch] 1162 unique markets from 20 tasks
+[14:43:06] cache=3640 changed=202 new=0 clients=0
+[fetch] 1162 unique markets from 20 tasks
+[14:43:37] cache=3640 changed=0 new=0 clients=1
+[fetch] 1162 unique markets from 20 tasks
+[14:44:08] cache=3640 changed=0 new=0 clients=1
+[fetch] 1162 unique markets from 20 tasks
+[14:44:38] cache=3640 changed=0 new=0 clients=1
+[fetch] 1162 unique markets from 20 tasks
+[14:45:09] cache=3640 changed=0 new=0 clients=1
+[fetch] 1162 unique markets from 20 tasks
+[14:45:40] cache=3640 changed=0 new=0 clients=1
+[fetch] 1162 unique markets from 20 tasks
+[14:46:11] cache=3640 changed=0 new=0 clients=1
+[fetch] 1162 unique markets from 20 tasks
+[14:46:41] cache=3640 changed=0 new=0 clients=1
+[opening] fetching true open prices for 1706 markets (concurrency=20)…
+[fetch] 1161 unique markets from 20 tasks
+[14:47:12] cache=3642 changed=21 new=1 clients=1
+[opening] done — 1693/1706 updated
+[fetch] 1164 unique markets from 20 tasks
+[14:47:43] cache=3668 changed=86 new=23 clients=1
+[fetch] 1161 unique markets from 20 tasks
+[14:48:14] cache=3674 changed=220 new=5 clients=1
+[fetch] 1161 unique markets from 20 tasks
+[14:48:47] cache=3674 changed=0 new=0 clients=1
+[fetch] 1161 unique markets from 20 tasks
+[14:49:18] cache=3674 changed=0 new=0 clients=1
+[fetch] 1161 unique markets from 20 tasks
+[14:49:49] cache=3674 changed=0 new=0 clients=1
+[fetch] 1161 unique markets from 20 tasks
+[14:50:20] cache=3674 changed=0 new=0 clients=1
+[fetch] 1161 unique markets from 20 tasks
+[14:50:50] cache=3674 changed=0 new=0 clients=1
+[fetch] 1161 unique markets from 20 tasks
+[14:51:21] cache=3674 changed=0 new=0 clients=1
+[fetch] 1158 unique markets from 20 tasks
+[14:51:52] cache=3674 changed=16 new=0 clients=1
+[fetch] 1160 unique markets from 20 tasks
+[14:52:22] cache=3677 changed=46 new=3 clients=1
+[fetch] 1161 unique markets from 20 tasks
+[14:52:53] cache=3696 changed=31 new=14 clients=0
+[fetch] 1226 unique markets from 20 tasks
+[14:53:29] cache=3745 changed=213 new=37 clients=0
+[fetch] 1226 unique markets from 20 tasks
+[14:54:01] cache=3745 changed=0 new=0 clients=0
+[fetch] 1226 unique markets from 20 tasks
+[14:54:32] cache=3745 changed=0 new=0 clients=0
+[fetch] 1226 unique markets from 20 tasks
+[14:55:02] cache=3745 changed=0 new=0 clients=0
+[fetch] 1226 unique markets from 20 tasks
+[14:55:33] cache=3745 changed=0 new=0 clients=0
+[fetch] 1226 unique markets from 20 tasks
+[14:56:04] cache=3745 changed=0 new=0 clients=0
+[fetch] 1226 unique markets from 20 tasks
+[14:56:35] cache=3745 changed=0 new=0 clients=0
+[fetch] 1224 unique markets from 20 tasks
+[14:57:06] cache=3746 changed=18 new=1 clients=0
+[opening] fetching true open prices for 1720 markets (concurrency=20)…
+[fetch] 1228 unique markets from 20 tasks
+[14:57:37] cache=3774 changed=91 new=23 clients=0
+[opening] done — 1707/1720 updated
+[fetch] 1228 unique markets from 20 tasks
+[14:58:08] cache=3774 changed=0 new=0 clients=0
+[fetch] 1163 unique markets from 20 tasks
+[14:58:39] cache=3782 changed=221 new=6 clients=0
+[fetch] 1163 unique markets from 20 tasks
+[14:59:10] cache=3782 changed=0 new=0 clients=0
+[fetch] 1163 unique markets from 20 tasks
+[14:59:41] cache=3782 changed=0 new=0 clients=0
+[fetch] 1163 unique markets from 20 tasks
+[15:00:12] cache=3782 changed=0 new=0 clients=0
+[fetch] 1163 unique markets from 20 tasks
+[15:00:42] cache=3782 changed=0 new=0 clients=0
+[fetch] 1163 unique markets from 20 tasks
+[15:01:13] cache=3782 changed=0 new=0 clients=0
+[fetch] 1163 unique markets from 20 tasks
+[15:01:44] cache=3782 changed=0 new=0 clients=0
+[fetch] 1161 unique markets from 20 tasks
+[15:02:15] cache=3783 changed=12 new=1 clients=0
+[fetch] 1162 unique markets from 20 tasks
+[15:02:45] cache=3825 changed=98 new=32 clients=0
+[fetch] 1162 unique markets from 20 tasks
+[15:03:16] cache=3825 changed=0 new=0 clients=0
+[fetch] 1163 unique markets from 20 tasks
+[15:03:47] cache=3827 changed=192 new=1 clients=0
+[fetch] 1163 unique markets from 20 tasks
+[15:04:18] cache=3827 changed=0 new=0 clients=0
+[drift] verifying 24h prices for 1191 markets…
+[fetch] 1163 unique markets from 20 tasks
+[15:04:49] cache=3827 changed=0 new=0 clients=0
+[drift] updated 24h prices for 1191 markets
+[fetch] 1163 unique markets from 20 tasks
+[15:05:20] cache=3827 changed=0 new=0 clients=0
+[fetch] 1163 unique markets from 20 tasks
+[15:05:50] cache=3827 changed=0 new=0 clients=0
+[fetch] 1163 unique markets from 20 tasks
+[15:06:21] cache=3827 changed=0 new=0 clients=0
+[fetch] 1163 unique markets from 20 tasks
+[15:06:52] cache=3827 changed=0 new=0 clients=0
+[fetch] 1163 unique markets from 20 tasks
+[15:07:23] cache=3830 changed=69 new=2 clients=0
+[fetch] 1163 unique markets from 20 tasks
+[15:07:53] cache=3861 changed=42 new=27 clients=0
+[opening] fetching true open prices for 1788 markets (concurrency=20)…
+[fetch] 1163 unique markets from 20 tasks
+[15:08:24] cache=3861 changed=0 new=0 clients=0
+[opening] done — 1775/1788 updated
+[fetch] 1232 unique markets from 20 tasks
+[15:08:55] cache=3905 changed=242 new=32 clients=0
+[fetch] 1232 unique markets from 20 tasks
+[15:09:26] cache=3905 changed=0 new=0 clients=0
+[fetch] 1232 unique markets from 20 tasks
+[15:09:57] cache=3905 changed=0 new=0 clients=0
+[fetch] 1232 unique markets from 20 tasks
+[15:10:28] cache=3905 changed=0 new=0 clients=0
+[fetch] 1232 unique markets from 20 tasks
+[15:10:58] cache=3905 changed=0 new=0 clients=0
+[fetch] 1232 unique markets from 20 tasks
+[15:11:29] cache=3905 changed=0 new=0 clients=0
+[fetch] 1232 unique markets from 20 tasks
+[15:12:00] cache=3905 changed=0 new=0 clients=0
+[fetch] 1232 unique markets from 20 tasks
+[15:12:30] cache=3908 changed=45 new=3 clients=0
+[fetch] 1230 unique markets from 20 tasks
+[15:13:01] cache=3924 changed=32 new=10 clients=0
+[fetch] 1230 unique markets from 20 tasks
+[15:13:32] cache=3924 changed=0 new=0 clients=0
+[opening] fetching true open prices for 1763 markets (concurrency=20)…
+[fetch] 1165 unique markets from 20 tasks
+[15:28:47] cache=3973 changed=437 new=44 clients=0
+[drift] verifying 24h prices for 1172 markets…
+[fetch] 1165 unique markets from 20 tasks
+[15:43:11] cache=4069 changed=495 new=85 clients=0
+[fetch] 1165 unique markets from 20 tasks
+[15:43:46] cache=4069 changed=0 new=0 clients=0
+[drift] updated 24h prices for 1172 markets
+[opening] done — 1730/1763 updated
+[fetch] 1165 unique markets from 20 tasks
+[15:44:17] cache=4069 changed=0 new=0 clients=0
+[fetch] 1165 unique markets from 20 tasks
+[15:44:48] cache=4069 changed=0 new=0 clients=1
+[fetch] 1165 unique markets from 20 tasks
+[15:45:19] cache=4069 changed=0 new=0 clients=1
+[fetch] 1165 unique markets from 20 tasks
+[15:45:50] cache=4069 changed=0 new=0 clients=1
+[fetch] 1165 unique markets from 20 tasks
+[15:46:21] cache=4069 changed=0 new=0 clients=1
+[fetch] 1165 unique markets from 20 tasks
+[15:46:52] cache=4069 changed=0 new=0 clients=1
+[fetch] 1165 unique markets from 20 tasks
+[15:47:23] cache=4069 changed=0 new=0 clients=1
+[fetch] 1166 unique markets from 20 tasks
+[15:47:53] cache=4075 changed=71 new=5 clients=1
+[fetch] 1164 unique markets from 20 tasks
+[15:48:24] cache=4136 changed=335 new=49 clients=1
+[fetch] 1164 unique markets from 20 tasks
+[15:48:56] cache=4136 changed=0 new=0 clients=1
+[fetch] 1164 unique markets from 20 tasks
+[15:49:26] cache=4136 changed=0 new=0 clients=1
+[fetch] 1164 unique markets from 20 tasks
+[15:49:57] cache=4136 changed=0 new=0 clients=1
+[fetch] 1164 unique markets from 20 tasks
+[15:50:28] cache=4136 changed=0 new=0 clients=1
+[fetch] 1164 unique markets from 20 tasks
+[15:50:58] cache=4136 changed=0 new=0 clients=1
+[fetch] 1164 unique markets from 20 tasks
+[15:51:29] cache=4136 changed=0 new=0 clients=1
+[fetch] 1164 unique markets from 20 tasks
+[15:52:00] cache=4136 changed=0 new=0 clients=1
+[fetch] 1164 unique markets from 20 tasks
+[15:52:30] cache=4136 changed=0 new=0 clients=1
+[fetch] 1164 unique markets from 20 tasks
+[15:53:01] cache=4140 changed=66 new=4 clients=1
+[fetch] 1205 unique markets from 20 tasks
+[15:53:31] cache=4206 changed=280 new=59 clients=1
+[opening] fetching true open prices for 1964 markets (concurrency=20)…
+[fetch] 1205 unique markets from 20 tasks
+[15:54:03] cache=4206 changed=0 new=0 clients=1
+[opening] done — 1951/1964 updated
+[fetch] 1205 unique markets from 20 tasks
+[15:54:34] cache=4206 changed=0 new=0 clients=1
+[fetch] 1205 unique markets from 20 tasks
+[15:55:04] cache=4206 changed=0 new=0 clients=1
+[fetch] 1205 unique markets from 20 tasks
+[15:55:35] cache=4206 changed=0 new=0 clients=1
+[fetch] 1205 unique markets from 20 tasks
+[15:56:05] cache=4206 changed=0 new=0 clients=1
+[fetch] 1205 unique markets from 20 tasks
+[15:56:36] cache=4206 changed=0 new=0 clients=1
+[fetch] 1205 unique markets from 20 tasks
+[15:57:07] cache=4206 changed=0 new=0 clients=1
+[fetch] 1205 unique markets from 20 tasks
+[15:57:37] cache=4211 changed=63 new=5 clients=1
+[fetch] 1205 unique markets from 20 tasks
+[15:58:08] cache=4211 changed=0 new=0 clients=1
+[fetch] 1164 unique markets from 20 tasks
+[15:58:38] cache=4237 changed=219 new=22 clients=1
+[fetch] 1164 unique markets from 20 tasks
+[15:59:10] cache=4237 changed=0 new=0 clients=1
+[fetch] 1164 unique markets from 20 tasks
+[15:59:41] cache=4237 changed=0 new=0 clients=1
+[fetch] 1164 unique markets from 20 tasks
+[16:00:11] cache=4237 changed=0 new=0 clients=1
+[fetch] 1164 unique markets from 20 tasks
+[16:00:42] cache=4237 changed=0 new=0 clients=1
+[fetch] 1164 unique markets from 20 tasks
+[16:01:13] cache=4237 changed=0 new=0 clients=1
+[fetch] 1164 unique markets from 20 tasks
+[16:01:44] cache=4237 changed=0 new=0 clients=1
+[fetch] 1164 unique markets from 20 tasks
+[16:02:15] cache=4237 changed=0 new=0 clients=1
+[fetch] 1164 unique markets from 20 tasks
+[16:02:46] cache=4240 changed=53 new=2 clients=1
+[fetch] 1164 unique markets from 20 tasks
+[16:03:16] cache=4240 changed=0 new=0 clients=1
+[fetch] 1165 unique markets from 20 tasks
+[16:03:47] cache=4260 changed=250 new=15 clients=1
+[fetch] 1165 unique markets from 20 tasks
+[16:04:18] cache=4260 changed=0 new=0 clients=1
+[opening] fetching true open prices for 1903 markets (concurrency=20)…
+[fetch] 1165 unique markets from 20 tasks
+[16:04:49] cache=4260 changed=0 new=0 clients=1
+[opening] done — 1890/1903 updated
+[fetch] 1165 unique markets from 20 tasks
+[16:05:20] cache=4260 changed=0 new=0 clients=1
+[fetch] 1165 unique markets from 20 tasks
+[16:05:50] cache=4260 changed=0 new=0 clients=1
+[fetch] 1165 unique markets from 20 tasks
+[16:06:21] cache=4260 changed=0 new=0 clients=1
+[fetch] 1165 unique markets from 20 tasks
+[16:06:52] cache=4260 changed=0 new=0 clients=1
+[fetch] 1165 unique markets from 20 tasks
+[16:07:22] cache=4260 changed=0 new=0 clients=1
+[fetch] 1165 unique markets from 20 tasks
+[16:07:53] cache=4267 changed=69 new=7 clients=1
+[fetch] 1165 unique markets from 20 tasks
+[16:08:23] cache=4267 changed=0 new=0 clients=1
+[fetch] 1166 unique markets from 20 tasks
+[16:08:54] cache=4301 changed=256 new=26 clients=1
+[fetch] 1166 unique markets from 20 tasks
+[16:09:25] cache=4301 changed=0 new=0 clients=1
+[fetch] 1166 unique markets from 20 tasks
+[16:09:56] cache=4301 changed=0 new=0 clients=1
+[fetch] 1166 unique markets from 20 tasks
+[16:10:27] cache=4301 changed=0 new=0 clients=1
+[fetch] 1166 unique markets from 20 tasks
+[16:10:57] cache=4301 changed=0 new=0 clients=1
+[fetch] 1166 unique markets from 20 tasks
+[16:11:28] cache=4301 changed=0 new=0 clients=1
+[fetch] 1166 unique markets from 20 tasks
+[16:11:59] cache=4301 changed=0 new=0 clients=1
+[fetch] 1166 unique markets from 20 tasks
+[16:12:29] cache=4301 changed=0 new=0 clients=1
+[fetch] 1166 unique markets from 20 tasks
+[16:13:00] cache=4306 changed=65 new=5 clients=1
+[fetch] 1168 unique markets from 20 tasks
+[16:13:30] cache=4326 changed=37 new=13 clients=1
+[drift] verifying 24h prices for 1380 markets…
+[fetch] 1161 unique markets from 20 tasks
+[16:14:01] cache=4326 changed=174 new=0 clients=1
+[drift] updated 24h prices for 1380 markets
+[fetch] 1161 unique markets from 20 tasks
+[16:14:33] cache=4326 changed=0 new=0 clients=1
+[fetch] 1161 unique markets from 20 tasks
+[16:15:04] cache=4326 changed=0 new=0 clients=1
+[opening] fetching true open prices for 1899 markets (concurrency=20)…
+[fetch] 1161 unique markets from 20 tasks
+[16:15:35] cache=4326 changed=0 new=0 clients=1
+[opening] done — 1886/1899 updated
+[fetch] 1161 unique markets from 20 tasks
+[16:16:06] cache=4326 changed=0 new=0 clients=1
+[fetch] 1161 unique markets from 20 tasks
+[16:16:36] cache=4326 changed=0 new=0 clients=1
+[fetch] 1161 unique markets from 20 tasks
+[16:17:07] cache=4326 changed=0 new=0 clients=1
+[fetch] 1161 unique markets from 20 tasks
+[16:17:38] cache=4326 changed=0 new=0 clients=1
+[fetch] 1161 unique markets from 20 tasks
+[16:18:08] cache=4329 changed=54 new=3 clients=1
+[fetch] 1160 unique markets from 20 tasks
+[16:18:39] cache=4347 changed=34 new=17 clients=1
+[fetch] 1163 unique markets from 20 tasks
+[16:19:10] cache=4349 changed=200 new=2 clients=1
+[fetch] 1163 unique markets from 20 tasks
+[16:19:41] cache=4349 changed=0 new=0 clients=1
+[fetch] 1163 unique markets from 20 tasks
+[16:20:12] cache=4349 changed=0 new=0 clients=1
+[fetch] 1163 unique markets from 20 tasks
+[16:20:42] cache=4349 changed=0 new=0 clients=1
+[fetch] 1163 unique markets from 20 tasks
+[16:21:13] cache=4349 changed=0 new=0 clients=1
+[fetch] 1163 unique markets from 20 tasks
+[16:21:44] cache=4349 changed=0 new=0 clients=1
+[fetch] 1163 unique markets from 20 tasks
+[16:22:14] cache=4349 changed=0 new=0 clients=1
+[fetch] 1163 unique markets from 20 tasks
+[16:22:46] cache=4349 changed=0 new=0 clients=1
+[fetch] 1162 unique markets from 20 tasks
+[16:23:17] cache=4354 changed=64 new=5 clients=1
+[fetch] 1161 unique markets from 20 tasks
+[16:23:48] cache=4366 changed=28 new=11 clients=1
+[fetch] 1162 unique markets from 20 tasks
+[16:24:18] cache=4368 changed=182 new=2 clients=1
+[fetch] 1162 unique markets from 20 tasks
+[16:24:50] cache=4368 changed=0 new=0 clients=1
+[fetch] 1162 unique markets from 20 tasks
+[16:25:21] cache=4368 changed=0 new=0 clients=1
+[opening] fetching true open prices for 1886 markets (concurrency=20)…
+[fetch] 1162 unique markets from 20 tasks
+[16:25:52] cache=4368 changed=0 new=0 clients=1
+[fetch] 1162 unique markets from 20 tasks
+[16:26:23] cache=4368 changed=0 new=0 clients=1
+[opening] done — 1873/1886 updated
+[fetch] 1162 unique markets from 20 tasks
+[16:26:54] cache=4368 changed=0 new=0 clients=1
+[fetch] 1162 unique markets from 20 tasks
+[16:27:24] cache=4368 changed=0 new=0 clients=1
+[fetch] 1162 unique markets from 20 tasks
+[16:27:55] cache=4368 changed=0 new=0 clients=1
+[fetch] 1162 unique markets from 20 tasks
+[16:28:26] cache=4372 changed=62 new=4 clients=1
+[fetch] 1163 unique markets from 20 tasks
+[16:28:57] cache=4394 changed=39 new=20 clients=1
+[fetch] 1166 unique markets from 20 tasks
+[16:29:28] cache=4395 changed=219 new=1 clients=1
+[fetch] 1166 unique markets from 20 tasks
+[16:29:59] cache=4395 changed=0 new=0 clients=1
+[fetch] 1166 unique markets from 20 tasks
+[16:30:30] cache=4395 changed=0 new=0 clients=1
+[fetch] 1166 unique markets from 20 tasks
+[16:31:01] cache=4395 changed=0 new=0 clients=1
+[fetch] 1166 unique markets from 20 tasks
+[16:31:35] cache=4395 changed=0 new=0 clients=1
+[fetch] 1166 unique markets from 20 tasks
+[16:32:08] cache=4395 changed=0 new=0 clients=1
+[fetch] 1166 unique markets from 20 tasks
+[16:32:39] cache=4395 changed=0 new=0 clients=1
+[fetch] 1166 unique markets from 20 tasks
+[16:33:10] cache=4395 changed=0 new=0 clients=1
+[fetch] 1167 unique markets from 20 tasks
+[16:33:41] cache=4401 changed=73 new=6 clients=1
+[fetch] 1167 unique markets from 20 tasks
+[16:34:11] cache=4427 changed=36 new=24 clients=1
+[fetch] 1220 unique markets from 20 tasks
+[16:34:42] cache=4452 changed=158 new=22 clients=1
+[fetch] 1220 unique markets from 20 tasks
+[16:35:14] cache=4452 changed=0 new=0 clients=1
+[fetch] 1220 unique markets from 20 tasks
+[16:35:45] cache=4452 changed=0 new=0 clients=1
+[fetch] 1220 unique markets from 20 tasks
+[16:36:15] cache=4452 changed=0 new=0 clients=1
+[opening] fetching true open prices for 1920 markets (concurrency=20)…
+[fetch] 1220 unique markets from 20 tasks
+[16:36:46] cache=4452 changed=0 new=0 clients=1
+[opening] done — 1907/1920 updated
+[fetch] 1220 unique markets from 20 tasks
+[16:37:17] cache=4452 changed=0 new=0 clients=1
+[fetch] 1220 unique markets from 20 tasks
+[16:37:48] cache=4452 changed=0 new=0 clients=1
+[fetch] 1220 unique markets from 20 tasks
+[16:38:18] cache=4452 changed=0 new=0 clients=1
+[fetch] 1216 unique markets from 20 tasks
+[16:38:49] cache=4484 changed=122 new=27 clients=1
+[fetch] 1216 unique markets from 20 tasks
+[16:39:20] cache=4484 changed=0 new=0 clients=1
+[fetch] 1162 unique markets from 20 tasks
+[16:39:51] cache=4489 changed=234 new=5 clients=1
+[fetch] 1162 unique markets from 20 tasks
+[16:40:23] cache=4489 changed=0 new=0 clients=1
+[fetch] 1162 unique markets from 20 tasks
+[16:40:53] cache=4489 changed=0 new=0 clients=1
+[fetch] 1162 unique markets from 20 tasks
+[16:41:24] cache=4489 changed=0 new=0 clients=1
+[fetch] 1162 unique markets from 20 tasks
+[16:41:54] cache=4489 changed=0 new=0 clients=1
+[fetch] 1162 unique markets from 20 tasks
+[16:42:25] cache=4489 changed=0 new=0 clients=1
+[fetch] 1162 unique markets from 20 tasks
+[16:42:56] cache=4489 changed=0 new=0 clients=1
+[fetch] 1162 unique markets from 20 tasks
+[16:43:27] cache=4489 changed=0 new=0 clients=1
+[fetch] 1162 unique markets from 20 tasks
+[16:43:58] cache=4512 changed=118 new=21 clients=1
+[drift] verifying 24h prices for 1337 markets…
+[fetch] 1162 unique markets from 20 tasks
+[16:44:29] cache=4512 changed=0 new=0 clients=1
+[drift] updated 24h prices for 1337 markets
+[fetch] 1162 unique markets from 20 tasks
+[16:44:59] cache=4513 changed=195 new=1 clients=1
+[fetch] 1162 unique markets from 20 tasks
+[16:45:31] cache=4513 changed=0 new=0 clients=1
+[fetch] 1162 unique markets from 20 tasks
+[16:46:02] cache=4513 changed=0 new=0 clients=1
+[fetch] 1162 unique markets from 20 tasks
+[16:46:37] cache=4513 changed=0 new=0 clients=1
+[opening] fetching true open prices for 1934 markets (concurrency=20)…
+[fetch] 1162 unique markets from 20 tasks
+[16:47:09] cache=4513 changed=0 new=0 clients=1
+[fetch] 1162 unique markets from 20 tasks
+[16:47:46] cache=4513 changed=0 new=0 clients=1
+[opening] done — 1921/1934 updated
+[fetch] 1162 unique markets from 20 tasks
+[16:48:17] cache=4513 changed=0 new=0 clients=1
+[fetch] 1162 unique markets from 20 tasks
+[16:48:48] cache=4513 changed=0 new=0 clients=1
+[fetch] 1160 unique markets from 20 tasks
+[16:49:18] cache=4538 changed=106 new=22 clients=1
+[fetch] 1160 unique markets from 20 tasks
+[16:49:50] cache=4538 changed=0 new=0 clients=1
+[fetch] 1157 unique markets from 20 tasks
+[16:50:20] cache=4541 changed=167 new=2 clients=1
+[fetch] 1157 unique markets from 20 tasks
+[16:50:52] cache=4541 changed=0 new=0 clients=1
+[fetch] 1157 unique markets from 20 tasks
+[16:51:23] cache=4541 changed=0 new=0 clients=1
+[fetch] 1157 unique markets from 20 tasks
+[16:51:54] cache=4541 changed=0 new=0 clients=1
+[fetch] 1157 unique markets from 20 tasks
+[16:52:24] cache=4541 changed=0 new=0 clients=1
+[fetch] 1157 unique markets from 20 tasks
+[16:52:55] cache=4541 changed=0 new=0 clients=1
+[fetch] 1157 unique markets from 20 tasks
+[16:53:26] cache=4541 changed=0 new=0 clients=1
+[fetch] 1157 unique markets from 20 tasks
+[16:53:56] cache=4541 changed=0 new=0 clients=1
+[fetch] 1160 unique markets from 20 tasks
+[16:54:27] cache=4563 changed=82 new=18 clients=1
+[fetch] 1160 unique markets from 20 tasks
+[16:54:58] cache=4563 changed=0 new=0 clients=1
+[fetch] 1159 unique markets from 20 tasks
+[16:55:29] cache=4564 changed=191 new=1 clients=1
+[fetch] 1159 unique markets from 20 tasks
+[16:56:00] cache=4564 changed=0 new=0 clients=1
+[fetch] 1159 unique markets from 20 tasks
+[16:56:31] cache=4564 changed=0 new=0 clients=1
+[fetch] 1159 unique markets from 20 tasks
+[16:57:01] cache=4564 changed=0 new=0 clients=1
+[fetch] 1159 unique markets from 20 tasks
+[16:57:32] cache=4564 changed=0 new=0 clients=1
+[opening] fetching true open prices for 1916 markets (concurrency=20)…
+[fetch] 1159 unique markets from 20 tasks
+[16:58:03] cache=4564 changed=0 new=0 clients=1
+[opening] done — 1866/1916 updated
+[fetch] 1159 unique markets from 20 tasks
+[16:58:34] cache=4564 changed=0 new=0 clients=1
+[fetch] 1160 unique markets from 20 tasks
+[16:59:05] cache=4583 changed=39 new=15 clients=1
+[fetch] 1161 unique markets from 20 tasks
+[16:59:36] cache=4589 changed=71 new=6 clients=1
+[fetch] 1161 unique markets from 20 tasks
+[17:00:07] cache=4589 changed=0 new=0 clients=1
+[fetch] 1160 unique markets from 20 tasks
+[17:00:37] cache=4591 changed=207 new=2 clients=1
+[fetch] 1160 unique markets from 20 tasks
+[17:01:09] cache=4591 changed=0 new=0 clients=1
+[fetch] 1160 unique markets from 20 tasks
+[17:01:40] cache=4591 changed=0 new=0 clients=1
+[fetch] 1160 unique markets from 20 tasks
+[17:02:11] cache=4591 changed=0 new=0 clients=1
+[fetch] 1160 unique markets from 20 tasks
+[17:02:42] cache=4591 changed=0 new=0 clients=1
+[fetch] 1160 unique markets from 20 tasks
+[17:03:13] cache=4591 changed=0 new=0 clients=1
+[fetch] 1160 unique markets from 20 tasks
+[17:03:44] cache=4591 changed=0 new=0 clients=1
+[fetch] 1158 unique markets from 20 tasks
+[17:04:14] cache=4616 changed=44 new=22 clients=1
+[fetch] 1158 unique markets from 20 tasks
+[17:04:45] cache=4623 changed=53 new=7 clients=1
+[fetch] 1158 unique markets from 20 tasks
+[17:05:16] cache=4623 changed=0 new=0 clients=1
+[fetch] 1161 unique markets from 20 tasks
+[17:05:46] cache=4625 changed=227 new=2 clients=1
+[fetch] 1161 unique markets from 20 tasks
+[17:06:18] cache=4625 changed=0 new=0 clients=1
+[fetch] 1161 unique markets from 20 tasks
+[17:06:49] cache=4625 changed=0 new=0 clients=1
+[fetch] 1161 unique markets from 20 tasks
+[17:07:19] cache=4625 changed=0 new=0 clients=1
+[fetch] 1161 unique markets from 20 tasks
+[17:07:50] cache=4625 changed=0 new=0 clients=1
+[fetch] 1161 unique markets from 20 tasks
+[17:08:21] cache=4625 changed=0 new=0 clients=1
+[opening] fetching true open prices for 1943 markets (concurrency=20)…
+[fetch] 1161 unique markets from 20 tasks
+[17:08:52] cache=4625 changed=0 new=0 clients=1
+[fetch] 1160 unique markets from 20 tasks
+[17:09:28] cache=4659 changed=136 new=32 clients=1
+[opening] done — 1930/1943 updated
+[fetch] 1160 unique markets from 20 tasks
+[17:10:28] cache=4659 changed=0 new=0 clients=1
+[fetch] 1157 unique markets from 20 tasks
+[17:10:59] cache=4662 changed=208 new=2 clients=1
+[fetch] 1157 unique markets from 20 tasks
+[17:11:30] cache=4662 changed=0 new=0 clients=1
+[fetch] 1157 unique markets from 20 tasks
+[17:12:01] cache=4662 changed=0 new=0 clients=1
+[fetch] 1157 unique markets from 20 tasks
+[17:12:32] cache=4662 changed=0 new=0 clients=1
+[fetch] 1157 unique markets from 20 tasks
+[17:13:02] cache=4662 changed=0 new=0 clients=1
+[fetch] 1157 unique markets from 20 tasks
+[17:13:33] cache=4662 changed=0 new=0 clients=1
+[fetch] 1157 unique markets from 20 tasks
+[17:14:04] cache=4662 changed=0 new=0 clients=1
+[fetch] 1158 unique markets from 20 tasks
+[17:14:35] cache=4692 changed=41 new=27 clients=1
+[drift] verifying 24h prices for 1367 markets…
+[fetch] 1156 unique markets from 20 tasks
+[17:15:06] cache=4698 changed=87 new=6 clients=1
+[drift] updated 24h prices for 1354 markets
+[fetch] 1156 unique markets from 20 tasks
+[17:15:37] cache=4698 changed=0 new=0 clients=1
+[fetch] 1159 unique markets from 20 tasks
+[17:16:07] cache=4702 changed=195 new=4 clients=1
+[fetch] 1159 unique markets from 20 tasks
+[17:16:39] cache=4702 changed=0 new=0 clients=1
+[fetch] 1159 unique markets from 20 tasks
+[17:17:10] cache=4702 changed=0 new=0 clients=1
+[fetch] 1159 unique markets from 20 tasks
+[17:17:41] cache=4702 changed=0 new=0 clients=1
+[fetch] 1159 unique markets from 20 tasks
+[17:18:15] cache=4702 changed=0 new=0 clients=1
+[fetch] 1159 unique markets from 20 tasks
+[17:18:57] cache=4702 changed=0 new=0 clients=1
+[fetch] 1159 unique markets from 20 tasks
+[17:19:35] cache=4741 changed=52 new=37 clients=1
+[fetch] 1159 unique markets from 20 tasks
+[17:20:06] cache=4746 changed=78 new=5 clients=1
+[opening] fetching true open prices for 1980 markets (concurrency=20)…
+[fetch] 1159 unique markets from 20 tasks
+[17:20:37] cache=4746 changed=0 new=0 clients=1
+[opening] done — 1955/1980 updated
+[fetch] 1159 unique markets from 20 tasks
+[17:21:08] cache=4749 changed=173 new=3 clients=1
+[fetch] 1159 unique markets from 20 tasks
+[17:21:40] cache=4749 changed=0 new=0 clients=1
+[fetch] 1159 unique markets from 20 tasks
+[17:22:11] cache=4749 changed=0 new=0 clients=1
+[fetch] 1159 unique markets from 20 tasks
+[17:22:42] cache=4749 changed=0 new=0 clients=1
+[fetch] 1159 unique markets from 20 tasks
+[17:23:13] cache=4749 changed=0 new=0 clients=1
+[fetch] 1159 unique markets from 20 tasks
+[17:23:43] cache=4749 changed=0 new=0 clients=1
+[fetch] 1159 unique markets from 20 tasks
+[17:24:14] cache=4749 changed=0 new=0 clients=1
+[fetch] 1161 unique markets from 20 tasks
+[17:24:45] cache=4810 changed=75 new=60 clients=1
+[fetch] 1162 unique markets from 20 tasks
+[17:25:16] cache=4815 changed=70 new=5 clients=1
+[fetch] 1162 unique markets from 20 tasks
+[17:25:47] cache=4815 changed=0 new=0 clients=1
+[fetch] 1163 unique markets from 20 tasks
+[17:26:18] cache=4817 changed=184 new=2 clients=1
+[fetch] 1163 unique markets from 20 tasks
+[17:26:50] cache=4817 changed=0 new=0 clients=1
+[fetch] 1163 unique markets from 20 tasks
+[17:27:21] cache=4817 changed=0 new=0 clients=1
+[fetch] 1163 unique markets from 20 tasks
+[17:27:52] cache=4817 changed=0 new=0 clients=1
+[fetch] 1163 unique markets from 20 tasks
+[17:28:22] cache=4817 changed=0 new=0 clients=1
+[fetch] 1163 unique markets from 20 tasks
+[17:28:53] cache=4817 changed=0 new=0 clients=1
+[fetch] 1162 unique markets from 20 tasks
+[17:29:24] cache=4854 changed=50 new=36 clients=1
+[fetch] 1162 unique markets from 20 tasks
+[17:29:54] cache=4854 changed=0 new=0 clients=1
+[fetch] 1162 unique markets from 20 tasks
+[17:30:25] cache=4863 changed=89 new=9 clients=1
+[opening] fetching true open prices for 2012 markets (concurrency=20)…
+[fetch] 1162 unique markets from 20 tasks
+[17:30:56] cache=4863 changed=0 new=0 clients=1
+[fetch] 1160 unique markets from 20 tasks
+[17:31:26] cache=4864 changed=172 new=1 clients=1
+[opening] done — 1981/2012 updated
+[fetch] 1160 unique markets from 20 tasks
+[17:31:57] cache=4864 changed=0 new=0 clients=1
+[fetch] 1160 unique markets from 20 tasks
+[17:32:28] cache=4864 changed=0 new=0 clients=1
+[fetch] 1160 unique markets from 20 tasks
+[17:32:59] cache=4864 changed=0 new=0 clients=1
+[fetch] 1160 unique markets from 20 tasks
+[17:33:29] cache=4864 changed=0 new=0 clients=1
+[fetch] 1160 unique markets from 20 tasks
+[17:34:00] cache=4864 changed=0 new=0 clients=1
+[fetch] 1161 unique markets from 20 tasks
+[17:34:31] cache=4892 changed=44 new=26 clients=1
+[fetch] 1161 unique markets from 20 tasks
+[17:35:01] cache=4892 changed=0 new=0 clients=1
+[fetch] 1159 unique markets from 20 tasks
+[17:35:32] cache=4901 changed=92 new=8 clients=1
+[fetch] 1159 unique markets from 20 tasks
+[17:36:03] cache=4901 changed=0 new=0 clients=1
+[fetch] 1157 unique markets from 20 tasks
+[17:36:33] cache=4904 changed=198 new=3 clients=1
+[fetch] 1157 unique markets from 20 tasks
+[17:37:04] cache=4904 changed=0 new=0 clients=1
+[fetch] 1157 unique markets from 20 tasks
+[17:37:35] cache=4904 changed=0 new=0 clients=1
+[fetch] 1157 unique markets from 20 tasks
+[17:38:05] cache=4904 changed=0 new=0 clients=1
+[fetch] 1157 unique markets from 20 tasks
+[17:38:36] cache=4904 changed=0 new=0 clients=1
+[fetch] 1157 unique markets from 20 tasks
+[17:39:07] cache=4904 changed=0 new=0 clients=1
+[fetch] 1157 unique markets from 20 tasks
+[17:39:38] cache=4928 changed=46 new=22 clients=1
+[fetch] 1157 unique markets from 20 tasks
+[17:40:08] cache=4928 changed=0 new=0 clients=1
+[fetch] 1159 unique markets from 20 tasks
+[17:40:39] cache=4933 changed=80 new=5 clients=1
+[fetch] 1159 unique markets from 20 tasks
+[17:41:10] cache=4933 changed=0 new=0 clients=1
+[opening] fetching true open prices for 2053 markets (concurrency=20)…
+[fetch] 1158 unique markets from 20 tasks
+[17:41:40] cache=4959 changed=189 new=23 clients=1
+[fetch] 1158 unique markets from 20 tasks
+[17:42:12] cache=4959 changed=0 new=0 clients=1
+[opening] done — 2040/2053 updated
+[fetch] 1158 unique markets from 20 tasks
+[17:42:42] cache=4959 changed=0 new=0 clients=1
+[fetch] 1158 unique markets from 20 tasks
+[17:43:13] cache=4959 changed=0 new=0 clients=1
+[fetch] 1158 unique markets from 20 tasks
+[17:43:44] cache=4959 changed=0 new=0 clients=1
+[fetch] 1158 unique markets from 20 tasks
+[17:44:14] cache=4959 changed=0 new=0 clients=1
+[fetch] 1158 unique markets from 20 tasks
+[17:44:45] cache=4974 changed=30 new=13 clients=1
+[fetch] 1158 unique markets from 20 tasks
+[17:45:16] cache=4974 changed=0 new=0 clients=1

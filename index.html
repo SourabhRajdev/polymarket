@@ -1,0 +1,1261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>POLYMARKET EXECUTION TERMINAL</title>
+<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body, #root { height: 100%; overflow: hidden; }
+body {
+  background: #f8fafc;
+  color: #0f172a;
+  font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', 'Consolas', monospace;
+  font-size: 12px;
+}
+
+/* ── Scrollbars ── */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: #f1f5f9; }
+::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 2px; }
+
+/* ── Panel grid ── */
+.terminal-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  height: calc(100vh - 44px);
+  overflow: hidden;
+}
+.panel {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-right: 1px solid #e2e8f0;
+  border-bottom: 1px solid #e2e8f0;
+  background: #ffffff;
+}
+.panel:nth-child(2), .panel:nth-child(4) { border-right: none; }
+.panel:nth-child(3), .panel:nth-child(4) { border-bottom: none; }
+.panel-header {
+  height: 32px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px;
+  background: #f1f5f9;
+  border-bottom: 1px solid #e2e8f0;
+  letter-spacing: .08em;
+}
+.panel-body {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+/* ── Signal card ── */
+.sig-card {
+  padding: 10px 12px;
+  border-bottom: 1px solid #f1f5f9;
+  cursor: pointer;
+  transition: background .1s;
+  position: relative;
+}
+.sig-card:hover   { background: #f8fafc; }
+.sig-card.selected { background: #eff6ff; border-left: 3px solid #2563eb; }
+.sig-card.live-yes { border-left: 3px solid #16a34a; }
+.sig-card.live-no  { border-left: 3px solid #dc2626; }
+
+/* ── Badge ── */
+.badge {
+  display: inline-block;
+  font-size: 9px;
+  padding: 1px 5px;
+  border-radius: 3px;
+  letter-spacing: .06em;
+  font-weight: 600;
+}
+
+/* ── Pulse ── */
+.pulse { animation: pl 2s ease-in-out infinite; }
+@keyframes pl { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+/* ── Brier gauge ── */
+.brier-track {
+  height: 4px;
+  background: #e2e8f0;
+  border-radius: 2px;
+  overflow: hidden;
+}
+.brier-fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width .4s ease;
+}
+
+/* ── Row separator ── */
+.row-sep {
+  display: flex;
+  align-items: center;
+  padding: 4px 12px;
+  font-size: 9px;
+  letter-spacing: .1em;
+  color: #94a3b8;
+  background: #f8fafc;
+  border-bottom: 1px solid #e2e8f0;
+  border-top: 1px solid #e2e8f0;
+  gap: 8px;
+}
+.row-sep::after { content: ''; flex: 1; height: 1px; background: #e2e8f0; }
+
+/* ── Chart tooltip ── */
+.chart-tip {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 4px;
+  font-size: 10px;
+  font-family: inherit;
+  color: #0f172a;
+  box-shadow: 0 2px 8px rgba(0,0,0,.08);
+}
+
+/* ── Empty state ── */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  gap: 8px;
+  color: #cbd5e1;
+}
+
+/* ── Dossier block ── */
+.dossier-block {
+  padding: 10px 14px;
+  border-bottom: 1px solid #f1f5f9;
+}
+.dossier-label {
+  font-size: 9px;
+  letter-spacing: .1em;
+  color: #94a3b8;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.dossier-value {
+  font-size: 11px;
+  color: #1e293b;
+  line-height: 1.6;
+}
+
+/* ── Metric grid ── */
+.metric-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  background: #e2e8f0;
+}
+.metric-cell {
+  background: #ffffff;
+  padding: 8px 12px;
+}
+.metric-label { font-size: 9px; letter-spacing: .08em; color: #94a3b8; text-transform: uppercase; margin-bottom: 3px; }
+.metric-value { font-size: 15px; font-weight: 700; }
+.metric-sub   { font-size: 9px; color: #94a3b8; margin-top: 2px; }
+</style>
+</head>
+
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState, useEffect, useCallback, useMemo, useRef } = React;
+
+// ── Utilities ──────────────────────────────────────────────────────────────────
+const pct  = v => v == null ? '—' : (v * 100).toFixed(1) + '¢';
+const usd  = v => {
+  if (v == null || v === 0) return '—';
+  if (v >= 1e6) return '$' + (v/1e6).toFixed(2) + 'M';
+  if (v >= 1e3) return '$' + (v/1e3).toFixed(1) + 'K';
+  return '$' + v.toFixed(0);
+};
+const cents = v => v == null ? '—' : (v >= 0 ? '+' : '') + parseFloat(v).toFixed(2) + '¢';
+const hrs = h => {
+  if (h == null) return '—';
+  if (h < 0)    return 'EXPIRED';
+  if (h < 1)    return Math.round(h * 60) + 'm';
+  if (h < 24)   return h.toFixed(1) + 'h';
+  return Math.floor(h/24) + 'd ' + (Math.round(h % 24)) + 'h';
+};
+const fmtTs = iso => {
+  if (!iso) return '';
+  try { return new Date(iso).toLocaleString('en-US',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}); }
+  catch { return iso; }
+};
+const fmtClock = d =>
+  d.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}) +
+  ' UTC';
+
+const edgeCol = sae => {
+  if (sae == null) return '#64748b';
+  if (sae >= 5)   return '#16a34a';
+  if (sae >= 3)   return '#d97706';
+  if (sae >= 0)   return '#64748b';
+  return '#dc2626';
+};
+const sizeCol = sz => {
+  if (!sz || sz === 0) return '#dc2626';
+  if (sz >= 1000) return '#16a34a';
+  if (sz >= 500)  return '#d97706';
+  return '#64748b';
+};
+const brierCol = b => {
+  if (b == null) return '#64748b';
+  if (b < 0.20)  return '#16a34a';
+  if (b < 0.30)  return '#d97706';
+  return '#dc2626';
+};
+const brierLabel = b => {
+  if (b == null) return '—';
+  if (b < 0.20)  return 'SHARP';
+  if (b < 0.30)  return 'CALIBRATED';
+  return 'NOISY';
+};
+const impactCol = tier => {
+  if (!tier) return '#64748b';
+  const t = tier.toUpperCase();
+  if (t === 'HIGH')   return '#dc2626';
+  if (t === 'MEDIUM') return '#d97706';
+  return '#64748b';
+};
+
+// ── Header ─────────────────────────────────────────────────────────────────────
+function Header({ wsOk, lastUpdate, now, sigCount, health }) {
+  const scanAge = health?.last_scan_at
+    ? Math.round((Date.now() - new Date(health.last_scan_at).getTime()) / 60000)
+    : null;
+  return (
+    <header style={{
+      height: 44, display:'flex', alignItems:'center', justifyContent:'space-between',
+      padding:'0 16px', background:'#ffffff',
+      borderBottom:'1px solid #e2e8f0', flexShrink: 0
+    }}>
+      <div style={{display:'flex',alignItems:'center',gap:16}}>
+        <span style={{color:'#2563eb',fontWeight:700,letterSpacing:'.15em',fontSize:13}}>
+          POLYMARKET
+        </span>
+        <span style={{color:'#64748b',letterSpacing:'.1em',fontSize:10}}>
+          EXECUTION TERMINAL
+        </span>
+        {sigCount > 0 && (
+          <span className="badge pulse" style={{background:'rgba(220,38,38,.1)',color:'#dc2626',border:'1px solid rgba(220,38,38,.3)'}}>
+            {sigCount} LIVE
+          </span>
+        )}
+      </div>
+      <div style={{display:'flex',alignItems:'center',gap:20,fontSize:11}}>
+        {scanAge != null && (
+          <span style={{color:'#64748b'}}>
+            scan <span style={{color: scanAge < 5 ? '#16a34a' : scanAge < 15 ? '#d97706' : '#dc2626'}}>
+              {scanAge}m ago
+            </span>
+          </span>
+        )}
+        {lastUpdate && (
+          <span style={{color:'#64748b'}}>
+            upd <span style={{color:'#475569'}}>{lastUpdate}</span>
+          </span>
+        )}
+        <span style={{color:'#2563eb',fontWeight:600,letterSpacing:'.05em'}}>
+          {fmtClock(now)}
+        </span>
+        <div style={{display:'flex',alignItems:'center',gap:6}}>
+          <div style={{
+            width:7,height:7,borderRadius:'50%',
+            background: wsOk ? '#16a34a' : '#dc2626',
+            boxShadow: wsOk ? '0 0 6px #16a34a' : 'none',
+          }} className={wsOk ? 'pulse' : ''} />
+          <span style={{color: wsOk ? '#16a34a' : '#dc2626',fontSize:9,letterSpacing:'.1em'}}>
+            {wsOk ? 'LIVE' : 'OFFLINE'}
+          </span>
+        </div>
+      </div>
+    </header>
+  );
+}
+
+// ── Panel Header ───────────────────────────────────────────────────────────────
+function PanelHeader({ label, meta, right }) {
+  return (
+    <div className="panel-header">
+      <div style={{display:'flex',alignItems:'center',gap:10}}>
+        <span style={{fontSize:9,letterSpacing:'.12em',color:'#475569',fontWeight:700}}>
+          {label}
+        </span>
+        {meta && <span style={{fontSize:9,color:'#64748b'}}>{meta}</span>}
+      </div>
+      {right && <span style={{fontSize:9,color:'#64748b'}}>{right}</span>}
+    </div>
+  );
+}
+
+// ── Signal Card ────────────────────────────────────────────────────────────────
+function SignalCard({ sig, isSelected, onClick }) {
+  const isLive  = sig._live;
+  const isYes   = sig.trade === 'YES';
+  const sae     = sig.slippage_adjusted_edge_cents;
+  const maxSize = sig.max_safe_size_dollars;
+  const edge    = sig.edge_estimate_cents;
+
+  let cardCls = 'sig-card';
+  if (isSelected) cardCls += ' selected';
+  else if (isLive) cardCls += isYes ? ' live-yes' : ' live-no';
+
+  return (
+    <div className={cardCls} onClick={onClick}>
+      {/* Row 1: direction + confidence + quality + sensitivity */}
+      <div style={{display:'flex',alignItems:'center',gap:6,marginBottom:5}}>
+        <span className="badge" style={{
+          background: isYes ? 'rgba(22,163,74,.12)' : 'rgba(220,38,38,.12)',
+          color:       isYes ? '#16a34a' : '#dc2626',
+          border:      `1px solid ${isYes ? 'rgba(22,163,74,.3)' : 'rgba(220,38,38,.3)'}`,
+          fontSize: 10, fontWeight: 700, padding: '2px 7px'
+        }}>{sig.trade}</span>
+        <span style={{color: isYes ? '#16a34a' : '#dc2626',fontWeight:700,fontSize:13}}>
+          {sig.confidence}%
+        </span>
+        {sig.signal_quality && (
+          <span className="badge" style={{
+            background:'#f1f5f9',color:'#475569',border:'1px solid #e2e8f0'
+          }}>{sig.signal_quality}</span>
+        )}
+        {sig.time_sensitivity === 'ACT_NOW' && (
+          <span className="badge pulse" style={{
+            background:'rgba(220,38,38,.08)',color:'#dc2626',border:'1px solid rgba(220,38,38,.25)'
+          }}>ACT NOW</span>
+        )}
+        {sig.time_sensitivity === 'WAIT_1H' && (
+          <span className="badge" style={{
+            background:'rgba(217,119,6,.08)',color:'#d97706',border:'1px solid rgba(217,119,6,.25)'
+          }}>WAIT 1H</span>
+        )}
+        <span style={{marginLeft:'auto',fontSize:9,color:'#64748b'}}>
+          {isLive ? '⬤ LIVE' : fmtTs(sig.created_at)}
+        </span>
+      </div>
+
+      {/* Row 2: question */}
+      <div style={{
+        fontSize:11,color:'#334155',lineHeight:1.4,marginBottom:6,
+        display:'-webkit-box',WebkitLineClamp:2,WebkitBoxOrient:'vertical',overflow:'hidden'
+      }}>
+        {sig.question}
+      </div>
+
+      {/* Row 3: edge data */}
+      <div style={{display:'flex',alignItems:'center',gap:12,flexWrap:'wrap'}}>
+        <span style={{fontSize:10,color:'#64748b'}}>
+          EDGE&nbsp;
+          <span style={{color: edge >= 0 ? '#64748b' : '#dc2626'}}>
+            {cents(edge)}
+          </span>
+        </span>
+        {sae != null && (
+          <span style={{fontSize:10}}>
+            SAE&nbsp;
+            <span style={{color: edgeCol(sae), fontWeight:700}}>{cents(sae)}</span>
+          </span>
+        )}
+        {maxSize != null && maxSize > 0 && (
+          <span style={{fontSize:10}}>
+            MAX&nbsp;
+            <span style={{color: sizeCol(maxSize), fontWeight:700}}>{usd(maxSize)}</span>
+          </span>
+        )}
+        {sig.impact_tier && (
+          <span className="badge" style={{
+            background:`${impactCol(sig.impact_tier)}18`,
+            color: impactCol(sig.impact_tier),
+            border:`1px solid ${impactCol(sig.impact_tier)}44`
+          }}>{sig.impact_tier}</span>
+        )}
+        {sig.master_impact_score != null && (
+          <span style={{fontSize:9,color:'#64748b'}}>
+            {Math.round(sig.master_impact_score)}/100
+          </span>
+        )}
+      </div>
+
+      {/* Row 4: market context */}
+      <div style={{display:'flex',alignItems:'center',gap:10,marginTop:5,fontSize:9,color:'#64748b'}}>
+        <span>{hrs(sig.hours_to_close)} left</span>
+        <span>·</span>
+        <span>YES {pct(sig.yes_price)}</span>
+        <span>·</span>
+        <span>{usd(sig.volume_24hr)} vol</span>
+        {sig.category && <span>· {sig.category}</span>}
+      </div>
+    </div>
+  );
+}
+
+// ── Alpha Tape — Panel 1 ───────────────────────────────────────────────────────
+function AlphaTape({ signals, selected, onSelect }) {
+  const live = signals.filter(s => s._live);
+  const hist = signals.filter(s => !s._live);
+
+  if (!signals.length) {
+    return (
+      <div className="empty-state">
+        <div style={{fontSize:24,color:'#cbd5e1'}}>◎</div>
+        <div style={{color:'#94a3b8',fontSize:11,letterSpacing:'.06em'}}>NO ACTIVE SIGNALS</div>
+        <div style={{color:'#cbd5e1',fontSize:9,marginTop:4}}>pipeline.py aggregator not running</div>
+      </div>
+    );
+  }
+
+  return (
+    <div>
+      {live.length > 0 && (
+        <>
+          <div className="row-sep">EXECUTION QUEUE — {live.length} LIVE</div>
+          {live.map((s, i) => (
+            <SignalCard key={s.market_id + '_live_' + i} sig={s}
+              isSelected={selected?.market_id === s.market_id && selected?._live}
+              onClick={() => onSelect(s)} />
+          ))}
+        </>
+      )}
+      {hist.length > 0 && (
+        <>
+          <div className="row-sep">RECENT SIGNALS — {hist.length} HISTORICAL</div>
+          {hist.map(s => (
+            <SignalCard key={s.id} sig={s}
+              isSelected={selected?.id === s.id && !selected?._live}
+              onClick={() => onSelect(s)} />
+          ))}
+        </>
+      )}
+    </div>
+  );
+}
+
+// ── Price Mini-Chart (pure SVG) ────────────────────────────────────────────────
+function PriceChart({ history }) {
+  const ref = useRef(null);
+  const [tooltip, setTooltip] = useState(null);
+  if (!history?.history?.length) return null;
+
+  const vals = history.history.map(h => parseFloat((h.p * 100).toFixed(2)));
+  const minV = Math.min(...vals);
+  const maxV = Math.max(...vals);
+  const range = maxV - minV || 1;
+  const W = 400, H = 90;
+
+  const toX = i => (i / (vals.length - 1)) * W;
+  const toY = v => H - ((v - minV) / range) * (H - 10) - 5;
+
+  const pts  = vals.map((v,i) => `${toX(i).toFixed(1)},${toY(v).toFixed(1)}`).join(' ');
+  const area = `0,${H} ${pts} ${W},${H}`;
+  const ref50Y = toY(50);
+  const show50 = minV <= 50 && maxV >= 50;
+
+  const handleMove = e => {
+    if (!ref.current) return;
+    const rect = ref.current.getBoundingClientRect();
+    const frac = (e.clientX - rect.left) / rect.width;
+    const idx  = Math.min(Math.round(frac * (vals.length - 1)), vals.length - 1);
+    if (idx >= 0) setTooltip({ x: frac * 100, v: vals[idx] });
+  };
+
+  return (
+    <div style={{height:100,marginTop:8,position:'relative'}} ref={ref}
+         onMouseMove={handleMove} onMouseLeave={() => setTooltip(null)}>
+      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none"
+           style={{width:'100%',height:'100%',display:'block'}}>
+        <defs>
+          <linearGradient id="pg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%"   stopColor="#3b82f6" stopOpacity="0.22"/>
+            <stop offset="100%" stopColor="#3b82f6" stopOpacity="0"/>
+          </linearGradient>
+        </defs>
+        {show50 && (
+          <line x1="0" y1={ref50Y} x2={W} y2={ref50Y}
+                stroke="rgba(71,85,105,0.3)" strokeWidth="0.8" strokeDasharray="6,4"/>
+        )}
+        <polygon points={area} fill="url(#pg)"/>
+        <polyline points={pts} fill="none" stroke="#3b82f6" strokeWidth="1.5" strokeLinejoin="round"/>
+        {/* Y-axis labels */}
+        <text x="2" y="12"  fill="#94a3b8" fontSize="8">{maxV.toFixed(0)}¢</text>
+        <text x="2" y={H-2} fill="#94a3b8" fontSize="8">{minV.toFixed(0)}¢</text>
+        {show50 && (
+          <text x="2" y={Math.min(Math.max(ref50Y - 2, 12), H - 10)}
+                fill="#64748b" fontSize="7">50¢</text>
+        )}
+      </svg>
+      {tooltip && (
+        <div style={{
+          position:'absolute',top:4,left:`${Math.min(tooltip.x, 75)}%`,
+          background:'#ffffff',border:'1px solid #e2e8f0',borderRadius:4,
+          padding:'3px 7px',fontSize:10,color:'#0f172a',pointerEvents:'none',
+          transform:'translateX(-50%)',whiteSpace:'nowrap',
+          boxShadow:'0 2px 8px rgba(0,0,0,.06)'
+        }}>YES {tooltip.v.toFixed(1)}¢</div>
+      )}
+    </div>
+  );
+}
+
+// ── Microstructure — Panel 2 ───────────────────────────────────────────────────
+function Microstructure({ signal, history, histLoading, market }) {
+  if (!signal) {
+    return (
+      <div className="empty-state">
+        <div style={{fontSize:20,color:'#cbd5e1'}}>⊹</div>
+        <div style={{color:'#94a3b8',fontSize:11,letterSpacing:'.06em'}}>SELECT A SIGNAL</div>
+        <div style={{color:'#cbd5e1',fontSize:9,marginTop:4}}>click any entry in the Alpha Tape</div>
+      </div>
+    );
+  }
+
+  const isYes    = signal.trade === 'YES';
+  const sae      = signal.slippage_adjusted_edge_cents;
+  const maxSize  = signal.max_safe_size_dollars;
+  const rawEdge  = signal.edge_estimate_cents;
+  const slippage = (sae != null && rawEdge != null) ? (rawEdge - sae) : null;
+
+  const spreadCol = s => {
+    if (s == null) return '#64748b';
+    if (s < 0.02)  return '#16a34a';
+    if (s < 0.05)  return '#d97706';
+    return '#dc2626';
+  };
+
+  return (
+    <div>
+      {/* Price strip */}
+      <div className="metric-grid">
+        <div className="metric-cell">
+          <div className="metric-label">YES — CURRENT</div>
+          <div className="metric-value" style={{color: isYes ? '#16a34a' : '#1e293b'}}>
+            {pct(signal.yes_price)}
+          </div>
+          {signal.best_bid != null && (
+            <div className="metric-sub">bid {pct(signal.best_bid)} · ask {pct(signal.best_ask)}</div>
+          )}
+        </div>
+        <div className="metric-cell">
+          <div className="metric-label">NO — CURRENT</div>
+          <div className="metric-value" style={{color: !isYes ? '#dc2626' : '#64748b'}}>
+            {pct(signal.no_price)}
+          </div>
+          {signal.spread != null && (
+            <div className="metric-sub">
+              spread <span style={{color: spreadCol(signal.spread)}}>{signal.spread.toFixed(4)}</span>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* SAE block */}
+      {(rawEdge != null || sae != null) && (
+        <div style={{padding:'10px 12px',borderBottom:'1px solid #e2e8f0',background:'#f8fafc'}}>
+          <div style={{fontSize:9,color:'#64748b',letterSpacing:'.1em',marginBottom:6}}>
+            — SLIPPAGE ANALYSIS ——————————————————
+          </div>
+          <div style={{display:'grid',gridTemplateColumns:'1fr 1fr 1fr',gap:8}}>
+            <div>
+              <div className="metric-label">RAW EDGE</div>
+              <div style={{fontSize:14,fontWeight:700,color:'#475569'}}>{cents(rawEdge)}</div>
+            </div>
+            <div>
+              <div className="metric-label">SLIP ADJ EDGE</div>
+              <div style={{fontSize:14,fontWeight:700,color: edgeCol(sae)}}>{cents(sae)}</div>
+              {slippage != null && (
+                <div style={{fontSize:9,color:'#dc2626',marginTop:2}}>−{cents(slippage)} slip</div>
+              )}
+            </div>
+            <div>
+              <div className="metric-label">MAX SAFE SIZE</div>
+              <div style={{fontSize:14,fontWeight:700,color: sizeCol(maxSize)}}>{usd(maxSize)}</div>
+              {maxSize === 0 && (
+                <div style={{fontSize:9,color:'#dc2626',marginTop:2}}>SIGNAL REJECTED</div>
+              )}
+            </div>
+          </div>
+          {/* Edge bar visual */}
+          {sae != null && (
+            <div style={{marginTop:8}}>
+              <div className="brier-track" style={{height:3}}>
+                <div className="brier-fill" style={{
+                  width: Math.min(Math.abs(sae) / 10 * 100, 100) + '%',
+                  background: edgeCol(sae)
+                }}/>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Market microstructure */}
+      <div style={{padding:'10px 12px',borderBottom:'1px solid #e2e8f0'}}>
+        <div style={{fontSize:9,color:'#64748b',letterSpacing:'.1em',marginBottom:6}}>
+          — MARKET DATA ——————————————————————
+        </div>
+        <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'6px 16px',fontSize:11}}>
+          {[
+            ['CLOSES IN', hrs(signal.hours_to_close),
+              (signal.hours_to_close < 24 ? '#dc2626' : signal.hours_to_close < 168 ? '#d97706' : '#64748b')],
+            ['VOL 24H',   usd(signal.volume_24hr), '#1e293b'],
+            ['LIQUIDITY', usd(signal.liquidity),   '#475569'],
+            ['SPREAD',    signal.spread != null ? signal.spread.toFixed(4) : '—', spreadCol(signal.spread)],
+          ].map(([l,v,c]) => (
+            <div key={l}>
+              <div style={{fontSize:9,color:'#64748b',marginBottom:2}}>{l}</div>
+              <div style={{fontWeight:600,color: c || '#1e293b'}}>{v}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Price chart */}
+      <div style={{padding:'8px 12px',borderBottom:'1px solid #e2e8f0'}}>
+        <div style={{fontSize:9,color:'#64748b',letterSpacing:'.1em',marginBottom:2}}>
+          — PRICE HISTORY ————————————————————
+        </div>
+        {histLoading && (
+          <div style={{height:60,display:'flex',alignItems:'center',justifyContent:'center',color:'#94a3b8',fontSize:10}}>
+            loading chart…
+          </div>
+        )}
+        {!histLoading && history && <PriceChart history={history} />}
+        {!histLoading && !history && (
+          <div style={{height:60,display:'flex',alignItems:'center',justifyContent:'center',color:'#94a3b8',fontSize:9}}>
+            no chart data
+          </div>
+        )}
+        {history && (
+          <div style={{display:'flex',justifyContent:'space-between',marginTop:4,fontSize:9,color:'#64748b'}}>
+            <span>open {pct(history.opening_price)}</span>
+            <span>peak {pct(history.peak)}</span>
+            <span>trough {pct(history.trough)}</span>
+          </div>
+        )}
+      </div>
+
+      {/* Signal ID footer */}
+      <div style={{padding:'6px 12px',fontSize:9,color:'#94a3b8'}}>
+        MKT {signal.market_id} · {signal.model_used || '—'} · {fmtTs(signal.created_at)}
+      </div>
+    </div>
+  );
+}
+
+// ── Brier Bar Chart (pure SVG) ────────────────────────────────────────────────
+function BrierBarChart({ byCategory }) {
+  const [hovered, setHovered] = useState(null);
+
+  const aggData = useMemo(() => {
+    const map = {};
+    byCategory.forEach(r => {
+      if (!map[r.category]) map[r.category] = { wsum: 0, n: 0 };
+      map[r.category].wsum += (r.avg_brier || 0) * (r.sample_size || 1);
+      map[r.category].n    += (r.sample_size || 1);
+    });
+    return Object.entries(map)
+      .map(([cat, d]) => ({
+        name: cat.replace('& ','').replace('AI ','AI').slice(0,7),
+        full: cat,
+        b: parseFloat((d.n > 0 ? d.wsum / d.n : 0).toFixed(3)),
+        n: d.n
+      }))
+      .sort((a,b) => a.b - b.b)
+      .slice(0, 8);
+  }, [byCategory]);
+
+  if (!aggData.length) return null;
+
+  const MAX_B = 0.5;
+  const BAR_H = 64;
+
+  return (
+    <div style={{height:96,padding:'0 4px',position:'relative'}}>
+      <div style={{display:'flex',alignItems:'flex-end',height:BAR_H,gap:4,borderBottom:'1px solid #e2e8f0',position:'relative'}}>
+        {/* 0.25 reference line */}
+        <div style={{
+          position:'absolute',bottom: (0.25/MAX_B)*BAR_H, left:0, right:0,
+          borderTop:'1px dashed rgba(220,38,38,.3)',pointerEvents:'none',
+          zIndex:1
+        }}/>
+        {aggData.map((d,i) => {
+          const barH = Math.max((d.b / MAX_B) * BAR_H, 3);
+          return (
+            <div key={i} style={{flex:1,display:'flex',flexDirection:'column',alignItems:'center',
+                                  justifyContent:'flex-end',height:'100%',position:'relative'}}
+                 onMouseEnter={() => setHovered(i)}
+                 onMouseLeave={() => setHovered(null)}>
+              {hovered === i && (
+                <div style={{
+                  position:'absolute',bottom:barH+4,left:'50%',transform:'translateX(-50%)',
+                  background:'#ffffff',border:'1px solid #e2e8f0',borderRadius:4,
+                  padding:'3px 7px',fontSize:9,whiteSpace:'nowrap',zIndex:10,
+                  color:'#0f172a',boxShadow:'0 2px 8px rgba(0,0,0,.06)'
+                }}>
+                  {d.full}<br/>
+                  <span style={{color: brierCol(d.b), fontWeight:700}}>{d.b}</span>
+                  <span style={{color:'#64748b'}}> n={d.n}</span>
+                </div>
+              )}
+              <div style={{
+                fontSize:8,color: brierCol(d.b),fontWeight:700,marginBottom:2,
+                opacity: hovered === i ? 1 : 0.7
+              }}>{d.b}</div>
+              <div style={{
+                width:'80%',height:barH,
+                background: brierCol(d.b),
+                borderRadius:'2px 2px 0 0',
+                opacity: hovered === i ? 1 : 0.65,
+                transition:'opacity .15s'
+              }}/>
+            </div>
+          );
+        })}
+      </div>
+      <div style={{display:'flex',gap:4,marginTop:3}}>
+        {aggData.map((d,i) => (
+          <div key={i} style={{flex:1,textAlign:'center',fontSize:7,color:'#64748b',lineHeight:1.2}}>
+            {d.name}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ── Calibration Matrix — Panel 3 ──────────────────────────────────────────────
+function CalibrationMatrix({ calibration, loading }) {
+  if (loading) {
+    return (
+      <div className="empty-state">
+        <div style={{fontSize:10,color:'#1e293b',letterSpacing:'.06em'}}>loading calibration…</div>
+      </div>
+    );
+  }
+
+  const overall = calibration?.overall || {};
+  const byCat   = calibration?.by_category || [];
+  const recent  = calibration?.recent || [];
+  const hasData = overall.total_trades > 0;
+
+  if (!hasData && !byCat.length) {
+    return (
+      <div className="empty-state">
+        <div style={{fontSize:18,color:'#cbd5e1'}}>◉</div>
+        <div style={{color:'#94a3b8',fontSize:11,letterSpacing:'.06em'}}>CALIBRATION BUILDING</div>
+        <div style={{color:'#cbd5e1',fontSize:9,marginTop:4,textAlign:'center',padding:'0 20px'}}>
+          Requires resolved markets. Brier scores populate<br/>once pipeline grades closed signals.
+        </div>
+      </div>
+    );
+  }
+
+  const winRate = overall.win_rate_pct || 0;
+  const avgBrier = overall.avg_brier;
+
+  return (
+    <div>
+      {/* Overall metrics */}
+      {hasData && (
+        <div className="metric-grid" style={{gridTemplateColumns:'1fr 1fr 1fr 1fr'}}>
+          {[
+            ['TOTAL TRADES', overall.total_trades || '—', '#1e293b'],
+            ['WIN RATE',     (overall.win_rate_pct != null ? overall.win_rate_pct.toFixed(1)+'%' : '—'),
+              winRate >= 60 ? '#16a34a' : winRate >= 50 ? '#d97706' : '#dc2626'],
+            ['AVG BRIER',    avgBrier != null ? avgBrier.toFixed(3) : '—', brierCol(avgBrier)],
+            ['AVG CONF',     overall.avg_confidence != null ? overall.avg_confidence.toFixed(0)+'%' : '—', '#475569'],
+          ].map(([l,v,c]) => (
+            <div className="metric-cell" key={l} style={{padding:'8px 10px'}}>
+              <div className="metric-label">{l}</div>
+              <div style={{fontSize:14,fontWeight:700,color:c}}>{v}</div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Brier scale reference */}
+      {hasData && (
+        <div style={{padding:'8px 12px',borderBottom:'1px solid #e2e8f0',background:'#f8fafc'}}>
+          <div style={{fontSize:9,color:'#64748b',letterSpacing:'.1em',marginBottom:5}}>
+            — BRIER SCALE ——————————————————————
+          </div>
+          <div style={{position:'relative',height:6,background:'#e2e8f0',borderRadius:3,overflow:'hidden',marginBottom:4}}>
+            <div style={{
+              position:'absolute',left:0,top:0,height:'100%',width:'100%',
+              background:'linear-gradient(90deg,#16a34a 0%,#16a34a 40%,#d97706 60%,#dc2626 100%)',
+              borderRadius:3
+            }}/>
+            {avgBrier != null && (
+              <div style={{
+                position:'absolute',top:-1,left: Math.min(avgBrier/0.5*100,100)+'%',
+                transform:'translateX(-50%)',
+                width:2,height:8,background:'#fff',borderRadius:1
+              }}/>
+            )}
+          </div>
+          <div style={{display:'flex',justifyContent:'space-between',fontSize:8,color:'#64748b'}}>
+            <span>0.00 PERFECT</span>
+            <span>0.25 COIN FLIP</span>
+            <span>0.50 TERRIBLE</span>
+          </div>
+          {avgBrier != null && (
+            <div style={{fontSize:9,color: brierCol(avgBrier),marginTop:3,fontWeight:600}}>
+              YOUR AVG: {avgBrier.toFixed(3)} — {brierLabel(avgBrier)}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Category brier chart */}
+      {byCat.length > 0 && (
+        <div style={{padding:'8px 12px',borderBottom:'1px solid #e2e8f0'}}>
+          <div style={{fontSize:9,color:'#64748b',letterSpacing:'.1em',marginBottom:4}}>
+            — CATEGORY BRIER SCORES —————————————
+          </div>
+          <BrierBarChart byCategory={byCat}/>
+          <div style={{fontSize:8,color:'#64748b',marginTop:3}}>
+            ref line = 0.25 (coin flip) · lower is better
+          </div>
+        </div>
+      )}
+
+      {/* Category detail table */}
+      {byCat.length > 0 && (
+        <div style={{padding:'0',borderBottom:'1px solid #e2e8f0'}}>
+          <div style={{padding:'6px 12px 4px',fontSize:9,color:'#64748b',letterSpacing:'.1em'}}>
+            — DETAIL TABLE ——————————————————————
+          </div>
+          <table style={{width:'100%',borderCollapse:'collapse'}}>
+            <thead>
+              <tr style={{background:'#f1f5f9'}}>
+                {['CATEGORY','MODEL','BRIER','N','STATUS'].map(h => (
+                  <th key={h} style={{
+                    padding:'4px 10px',fontSize:8,color:'#64748b',
+                    letterSpacing:'.08em',textAlign:h==='N'||h==='BRIER'?'right':'left',
+                    borderBottom:'1px solid #e2e8f0',fontWeight:600
+                  }}>{h}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {byCat.map((r,i) => (
+                <tr key={i} style={{borderBottom:'1px solid #f1f5f9'}}>
+                  <td style={{padding:'5px 10px',fontSize:10,color:'#1e293b'}}>{r.category}</td>
+                  <td style={{padding:'5px 10px',fontSize:9,color:'#64748b'}}>
+                    {(r.model_used||'').replace('llama-','').replace('-versatile','').replace('-instant','').slice(0,12)}
+                  </td>
+                  <td style={{padding:'5px 10px',fontSize:10,fontWeight:700,
+                    color:brierCol(r.avg_brier),textAlign:'right'}}>
+                    {r.avg_brier != null ? r.avg_brier.toFixed(3) : '—'}
+                  </td>
+                  <td style={{padding:'5px 10px',fontSize:9,color:'#475569',textAlign:'right'}}>
+                    {r.sample_size}
+                  </td>
+                  <td style={{padding:'5px 10px'}}>
+                    <span className="badge" style={{
+                      background:`${brierCol(r.avg_brier)}15`,
+                      color:brierCol(r.avg_brier),
+                      border:`1px solid ${brierCol(r.avg_brier)}33`
+                    }}>{brierLabel(r.avg_brier)}</span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {/* Recent accuracy sparkline */}
+      {recent.length > 0 && (
+        <div style={{padding:'8px 12px'}}>
+          <div style={{fontSize:9,color:'#64748b',letterSpacing:'.1em',marginBottom:5}}>
+            — LAST {recent.length} SIGNALS ————————————————
+          </div>
+          <div style={{display:'flex',gap:3,alignItems:'center'}}>
+            {[...recent].reverse().map((r,i) => (
+              <div key={i} title={`Brier: ${r.brier_score?.toFixed(3)}`} style={{
+                width:12,height:12,borderRadius:2,flexShrink:0,
+                background: r.was_correct ? '#16a34a' : '#dc2626',
+                opacity: 0.7 + (i/recent.length)*0.3
+              }}/>
+            ))}
+          </div>
+          <div style={{fontSize:8,color:'#64748b',marginTop:4}}>
+            ■ correct &nbsp;■ incorrect · oldest left → newest right
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ── Research Dossier — Panel 4 ────────────────────────────────────────────────
+function ResearchDossier({ signal }) {
+  if (!signal) {
+    return (
+      <div className="empty-state">
+        <div style={{fontSize:20,color:'#cbd5e1'}}>◈</div>
+        <div style={{color:'#94a3b8',fontSize:11,letterSpacing:'.06em'}}>SELECT A SIGNAL</div>
+        <div style={{color:'#cbd5e1',fontSize:9,marginTop:4}}>intelligence dossier loads on click</div>
+      </div>
+    );
+  }
+
+  const isYes       = signal.trade === 'YES';
+  const ceiling     = signal.temporal_ceiling_applied;
+  const impact      = signal.master_impact_score;
+  const impactTier  = signal.impact_tier;
+  const narrative   = signal.narrative_signal;
+
+  return (
+    <div>
+      {/* Intel header */}
+      <div style={{
+        padding:'8px 14px',background:'#f8fafc',borderBottom:'1px solid #e2e8f0',
+        display:'flex',alignItems:'center',justifyContent:'space-between'
+      }}>
+        <span style={{fontSize:9,color:'#64748b',letterSpacing:'.1em'}}>
+          — SIGNAL INTELLIGENCE ——————————————
+        </span>
+        <div style={{display:'flex',alignItems:'center',gap:8}}>
+          {impactTier && (
+            <span className="badge" style={{
+              background:`${impactCol(impactTier)}15`,
+              color:impactCol(impactTier),
+              border:`1px solid ${impactCol(impactTier)}33`,
+              fontSize:9
+            }}>IMPACT: {impactTier}</span>
+          )}
+          {impact != null && (
+            <span style={{fontSize:11,fontWeight:700,color:impactCol(impactTier)}}>
+              {Math.round(impact)}/100
+            </span>
+          )}
+        </div>
+      </div>
+
+      {/* Signal meta grid */}
+      <div className="metric-grid" style={{gridTemplateColumns:'1fr 1fr 1fr'}}>
+        <div className="metric-cell" style={{padding:'8px 10px'}}>
+          <div className="metric-label">DIRECTION</div>
+          <div style={{
+            fontSize:16,fontWeight:700,
+            color: isYes ? '#16a34a' : '#dc2626'
+          }}>{signal.trade}</div>
+          <div style={{fontSize:9,color:'#64748b',marginTop:2}}>{signal.confidence}% CONF</div>
+        </div>
+        <div className="metric-cell" style={{padding:'8px 10px'}}>
+          <div className="metric-label">NARRATIVE BIAS</div>
+          <div style={{
+            fontSize:14,fontWeight:700,
+            color: narrative ? '#16a34a' : '#dc2626'
+          }}>{narrative ? 'BULLISH' : 'BEARISH'}</div>
+          <div style={{fontSize:9,color:'#64748b',marginTop:2}}>momentum signal</div>
+        </div>
+        <div className="metric-cell" style={{padding:'8px 10px'}}>
+          <div className="metric-label">TEMPORAL CAP</div>
+          <div style={{
+            fontSize:14,fontWeight:700,
+            color: ceiling ? '#d97706' : '#94a3b8'
+          }}>
+            {ceiling ? Math.round(ceiling) + '%' : 'NONE'}
+          </div>
+          <div style={{fontSize:9,color:'#64748b',marginTop:2}}>AI uncertainty guard</div>
+        </div>
+      </div>
+
+      {/* Reasoning */}
+      {signal.reasoning && (
+        <div className="dossier-block">
+          <div className="dossier-label">REASONING</div>
+          <div className="dossier-value">{signal.reasoning}</div>
+        </div>
+      )}
+
+      {/* Counterargument */}
+      {signal.counterargument && (
+        <div className="dossier-block" style={{background:'#fff8f8'}}>
+          <div className="dossier-label" style={{color:'#dc2626'}}>
+            COUNTERARGUMENT
+          </div>
+          <div className="dossier-value" style={{
+            color:'#475569',fontStyle:'italic',
+            borderLeft:'2px solid rgba(220,38,38,.25)',paddingLeft:8
+          }}>
+            {signal.counterargument}
+          </div>
+        </div>
+      )}
+
+      {/* News source */}
+      {(signal.headline || signal.source || signal.news_url) && (
+        <div className="dossier-block">
+          <div className="dossier-label">TRIGGERING SOURCE</div>
+          <div className="dossier-value" style={{color:'#3b82f6',fontSize:10}}>
+            {signal.source && <span>{signal.source}</span>}
+            {signal.headline && <span> · {signal.headline.slice(0,120)}</span>}
+          </div>
+          {signal.news_url && (
+            <div style={{fontSize:9,color:'#64748b',marginTop:2,fontStyle:'normal'}}>
+              {signal.news_url.slice(0,60)}…
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Execution metadata */}
+      <div style={{padding:'8px 14px',borderTop:'1px solid #e2e8f0',background:'#f8fafc'}}>
+        <div style={{fontSize:9,color:'#64748b',letterSpacing:'.1em',marginBottom:5}}>
+          — EXECUTION METADATA ————————————————
+        </div>
+        <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'6px 16px',fontSize:9}}>
+          {[
+            ['TIME SENSITIVITY', (signal.time_sensitivity||'—').replace(/_/g,' '),
+              signal.time_sensitivity === 'ACT_NOW' ? '#dc2626' : '#d97706'],
+            ['SIGNAL QUALITY',   signal.signal_quality || '—',
+              signal.signal_quality === 'STRONG' ? '#16a34a' : '#d97706'],
+            ['MODEL',            (signal.model_used||'—').replace('llama-','').replace('-versatile','').replace('-instant',''),
+              '#64748b'],
+            ['CREATED',          fmtTs(signal.created_at), '#475569'],
+            ['MARKET ID',        signal.market_id || '—', '#94a3b8'],
+            ['SIGNAL ID',        sig => '#' + (signal.id || '—'), '#94a3b8'],
+          ].filter(([,v]) => v && v !== '—').map(([l,v,c]) => (
+            <div key={l}>
+              <div style={{color:'#94a3b8'}}>{l}</div>
+              <div style={{color: c || '#475569',marginTop:1}}>{v}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Market question reference */}
+      {signal.question && (
+        <div style={{padding:'8px 14px',fontSize:9,color:'#64748b',borderTop:'1px solid #f1f5f9'}}>
+          <div style={{color:'#94a3b8',marginBottom:2}}>MARKET</div>
+          <div style={{color:'#475569',lineHeight:1.4}}>{signal.question}</div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ── Main App ───────────────────────────────────────────────────────────────────
+function App() {
+  const [top,          setTop]          = useState([]);
+  const [recent,       setRecent]       = useState([]);
+  const [selected,     setSelected]     = useState(null);
+  const [calibration,  setCalibration]  = useState(null);
+  const [calLoading,   setCalLoading]   = useState(true);
+  const [history,      setHistory]      = useState(null);
+  const [histLoading,  setHistLoading]  = useState(false);
+  const [marketsById,  setMarketsById]  = useState({});
+  const [wsOk,         setWsOk]         = useState(false);
+  const [lastUpdate,   setLastUpdate]   = useState('');
+  const [health,       setHealth]       = useState({});
+  const [now,          setNow]          = useState(new Date());
+  const wsRef = useRef(null);
+
+  // Live clock
+  useEffect(() => {
+    const t = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(t);
+  }, []);
+
+  // Load signals (REST poll)
+  const loadSignals = useCallback(async () => {
+    try {
+      const r = await fetch('/api/signals');
+      const d = await r.json();
+      setTop(d.top   || []);
+      setRecent(d.recent || []);
+    } catch(e) {}
+  }, []);
+
+  useEffect(() => {
+    loadSignals();
+    const t = setInterval(loadSignals, 30000);
+    return () => clearInterval(t);
+  }, [loadSignals]);
+
+  // Load calibration
+  const loadCalibration = useCallback(async () => {
+    setCalLoading(true);
+    try {
+      const r = await fetch('/api/calibration');
+      const d = await r.json();
+      setCalibration(d);
+    } catch(e) {}
+    setCalLoading(false);
+  }, []);
+
+  useEffect(() => {
+    loadCalibration();
+    const t = setInterval(loadCalibration, 300000);
+    return () => clearInterval(t);
+  }, [loadCalibration]);
+
+  // WebSocket — market data + live signal push
+  const connectWS = useCallback(() => {
+    const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+    const ws = new WebSocket(`${proto}//${location.host}/ws`);
+    wsRef.current = ws;
+
+    ws.onopen = () => setWsOk(true);
+
+    ws.onmessage = ({ data }) => {
+      try {
+        const msg = JSON.parse(data);
+        if (msg.type === 'ping') return;
+        if (msg.type === 'full') {
+          const map = {};
+          (msg.markets || []).forEach(m => { map[m.id] = m; });
+          setMarketsById(map);
+          setLastUpdate(new Date(msg.ts).toLocaleTimeString());
+        } else if (msg.type === 'update') {
+          setMarketsById(prev => {
+            const next = { ...prev };
+            (msg.changed || []).forEach(m => { next[m.id] = { ...(prev[m.id]||{}), ...m }; });
+            return next;
+          });
+          if (msg.ts) setLastUpdate(new Date(msg.ts).toLocaleTimeString());
+        } else if (msg.type === 'trade_signals') {
+          setTop(msg.signals || []);
+          if (msg.health) setHealth(msg.health);
+          if (msg.ts) setLastUpdate(new Date(msg.ts).toLocaleTimeString());
+        }
+      } catch(e) {}
+    };
+
+    ws.onclose = () => {
+      setWsOk(false);
+      setTimeout(connectWS, 3500);
+    };
+    ws.onerror = () => ws.close();
+  }, []);
+
+  useEffect(() => {
+    connectWS();
+    return () => { try { wsRef.current?.close(); } catch(e) {} };
+  }, [connectWS]);
+
+  // Merged signal list (top = LIVE, recent = historical, deduplicated)
+  const allSignals = useMemo(() => {
+    const topMids = new Set(top.map(s => s.market_id));
+    const liveSignals = top.map(s => ({ ...s, _live: true }));
+    const histSignals = recent
+      .filter(s => !topMids.has(s.market_id))
+      .map(s => ({ ...s, _live: false }));
+    return [...liveSignals, ...histSignals];
+  }, [top, recent]);
+
+  // Select a signal and load its price history
+  const handleSelect = useCallback(async (sig) => {
+    setSelected(sig);
+    setHistory(null);
+
+    const market  = marketsById[sig.market_id] || {};
+    const tokenId = market.yes_token_id || sig.yes_token_id;
+    if (!tokenId) return;
+
+    setHistLoading(true);
+    try {
+      const r = await fetch(`/api/history/${encodeURIComponent(tokenId)}?market_id=${encodeURIComponent(sig.market_id)}`);
+      if (r.ok) {
+        const d = await r.json();
+        if (d.points > 0) setHistory(d);
+      }
+    } catch(e) {}
+    setHistLoading(false);
+  }, [marketsById]);
+
+  const market = selected ? (marketsById[selected.market_id] || {}) : {};
+
+  return (
+    <div style={{height:'100vh',display:'flex',flexDirection:'column',overflow:'hidden'}}>
+      <Header
+        wsOk={wsOk}
+        lastUpdate={lastUpdate}
+        now={now}
+        sigCount={top.length}
+        health={health}
+      />
+      <div className="terminal-grid">
+        {/* ── P1: Alpha Tape ── */}
+        <div className="panel">
+          <PanelHeader
+            label="ALPHA TAPE — EXECUTION QUEUE"
+            meta={allSignals.length ? `${top.length} live · ${recent.length} hist` : ''}
+            right="auto-refresh 30s"
+          />
+          <div className="panel-body">
+            <AlphaTape
+              signals={allSignals}
+              selected={selected}
+              onSelect={handleSelect}
+            />
+          </div>
+        </div>
+
+        {/* ── P2: Market Microstructure ── */}
+        <div className="panel">
+          <PanelHeader
+            label="MARKET MICROSTRUCTURE"
+            meta={selected ? selected.question?.slice(0,40)+'…' : ''}
+            right={selected ? (selected.category || '') : ''}
+          />
+          <div className="panel-body">
+            <Microstructure
+              signal={selected}
+              history={history}
+              histLoading={histLoading}
+              market={market}
+            />
+          </div>
+        </div>
+
+        {/* ── P3: Calibration Matrix ── */}
+        <div className="panel">
+          <PanelHeader
+            label="MODEL CALIBRATION MATRIX"
+            meta={calibration?.overall?.total_trades ? `${calibration.overall.total_trades} graded signals` : 'building…'}
+            right="5min refresh"
+          />
+          <div className="panel-body">
+            <CalibrationMatrix calibration={calibration} loading={calLoading}/>
+          </div>
+        </div>
+
+        {/* ── P4: Deep Research Dossier ── */}
+        <div className="panel">
+          <PanelHeader
+            label="DEEP RESEARCH DOSSIER"
+            meta={selected ? `${selected.signal_quality || '—'} · ${selected.time_sensitivity?.replace(/_/g,' ') || '—'}` : ''}
+          />
+          <div className="panel-body">
+            <ResearchDossier signal={selected}/>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── Mount ──────────────────────────────────────────────────────────────────────
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(<App />);
+</script>
+</body>
+</html>
