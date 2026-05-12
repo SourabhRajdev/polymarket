@@ -225,7 +225,7 @@ def compute_popularity(market: dict, yes_price: Optional[float], hours_close: Op
 SESSION = requests.Session()
 SESSION.headers.update({"Accept": "application/json"})
 
-def fetch(endpoint: str, params: dict = None, retries=3) -> Optional[list | dict]:
+def fetch(endpoint: str, params: dict = None, retries=3) -> Optional[any]:
     url = f"{BASE_URL}{endpoint}"
     for attempt in range(retries):
         try:

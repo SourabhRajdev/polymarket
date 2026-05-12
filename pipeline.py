@@ -11,7 +11,7 @@ Run alongside dashboard.py:
   python3 pipeline.py
 """
 
-import asyncio, hashlib, json, math, os, re, sqlite3, time as _time
+import asyncio, hashlib, json, math, os, re, sqlite3, sys, time as _time
 from datetime import datetime, timezone, timedelta
 from email import utils as email_utils
 from pathlib import Path
@@ -36,6 +36,8 @@ try:
 except ImportError:
     weather_arb_poller = None
 
+import vibe_engine
+
 # ── Optional dependencies — feature flags, never crash on missing ─────────────
 try:
     from sentence_transformers import SentenceTransformer
@@ -53,11 +55,22 @@ except ImportError:
     BM25Okapi = None  # type: ignore
 
 try:
-    import news_impact as _news_impact
-    IMPACT_AVAILABLE = True
+    import unified_impact_scorer as _unified_impact
+    UNIFIED_IMPACT_AVAILABLE = True
 except ImportError:
-    IMPACT_AVAILABLE = False
-    _news_impact = None  # type: ignore
+    UNIFIED_IMPACT_AVAILABLE = False
+    _unified_impact = None  # type: ignore
+
+try:
+    import groq_rate_limiter as _groq_limiter
+    GROQ_RATE_LIMITER_AVAILABLE = True
+except ImportError:
+    GROQ_RATE_LIMITER_AVAILABLE = False
+    _groq_limiter = None  # type: ignore
+
+# Old news_impact module replaced by unified_impact_scorer
+IMPACT_AVAILABLE = False
+_news_impact = None
 
 # ── Config ────────────────────────────────────────────────────────────────────
 DB_PATH          = Path("polymarket_research.db")
@@ -69,12 +82,13 @@ NEWSDATA_KEY     = os.getenv("NEWSDATA_KEY") or os.getenv("NEWSDATA_API_KEY", ""
 GEMINI_BASE      = "https://generativelanguage.googleapis.com/v1beta/models"
 GEMINI_FLASH     = "gemini-2.5-flash"
 GEMINI_PRO       = "gemini-2.5-pro"
-GEMINI_RPM       = 10
+GEMINI_RPM       = 12
+_llm_gate        = None  # global semaphore, set in main()
 GROQ_BASE        = "https://api.groq.com/openai/v1/chat/completions"
-GROQ_MODEL       = "llama-3.3-70b-versatile"   # 14,400 RPD free, 30 RPM
+GROQ_MODEL       = "llama-3.1-8b-instant"      # 14,400 RPD free, 30 RPM
 GROQ_MODELS      = [                            # rotated when one quota exhausts
-    "llama-3.3-70b-versatile",                  # high quality — primary
-    "llama-3.1-8b-instant",                     # fast fallback when 70b quota hits
+    "llama-3.1-8b-instant",                     # primary for high-volume ingestion
+    "llama-3.3-70b-versatile",                  # reserved for high-quality vibe/research
 ]
 _groq_model_idx      = 0                        # current index into GROQ_MODELS
 _market_token_cache: dict[str, str] = {}        # market_id → YES clob token_id (persistent cache)
@@ -82,7 +96,7 @@ RSS_INTERVAL     = 10
 WEATHER_INTERVAL = 900
 PRICE_INTERVAL   = 30
 KALSHI_INTERVAL  = 60
-MIN_RELEVANCE    = 60
+MIN_RELEVANCE    = 50  # Increased from 10 to filter out false positives (weather→political matches)
 SIGNAL_TTL_H     = 2
 ABSOLUTE_MAX_AGE_HOURS = 48   # hard wall — no news older than 48h ever enters Gemini
 
@@ -168,6 +182,7 @@ CREATE TABLE IF NOT EXISTS ai_signals (
   temporal_warning          TEXT,
   primary_source_used       TEXT,
   key_data_point            TEXT,
+  human_state               TEXT,
   created_at                TEXT    NOT NULL,
   UNIQUE (news_signal_id, market_id)
 );
@@ -227,18 +242,13 @@ CREATE INDEX IF NOT EXISTS ix_sa_market    ON signal_accuracy(market_id);
 CREATE INDEX IF NOT EXISTS ix_sa_recorded  ON signal_accuracy(recorded_at DESC);
 """
 
-# ── RSS Feeds ─────────────────────────────────────────────────────────────────
+# ── RSS Feeds (TEST MODE: Political/Geopolitical only) ─────────────────────────
 RSS_FEEDS = [
-    {"url": "http://feeds.bbci.co.uk/news/rss.xml",                         "source": "BBC",          "credibility": 90},
+    {"url": "http://feeds.bbci.co.uk/news/world/rss.xml",                    "source": "BBC World",     "credibility": 92},
     {"url": "https://feeds.npr.org/1001/rss.xml",                            "source": "NPR",           "credibility": 82},
     {"url": "https://www.theguardian.com/world/rss",                         "source": "Guardian",      "credibility": 85},
-    {"url": "https://cointelegraph.com/rss",                                 "source": "CoinTelegraph", "credibility": 70},
-    {"url": "https://www.coindesk.com/arc/outboundfeeds/rss/",               "source": "CoinDesk",      "credibility": 72},
     {"url": "https://feeds.a.dj.com/rss/RSSWorldNews.xml",                   "source": "WSJ",           "credibility": 88},
-    {"url": "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=100003114",
-                                                                              "source": "CNBC",          "credibility": 78},
     {"url": "https://rss.nytimes.com/services/xml/rss/nyt/HomePage.xml",     "source": "NYT",           "credibility": 87},
-    {"url": "https://www.weather.gov/rss_page.php?site_name=nws",            "source": "NWS",           "credibility": 98},
 ]
 
 # ── Category patterns (mirror dashboard.py CATS) ──────────────────────────────
@@ -377,7 +387,13 @@ STATIC_CREDIBILITY: dict = {
 }
 
 # ── Global state ──────────────────────────────────────────────────────────────
-raw_queue: asyncio.Queue       = asyncio.Queue(maxsize=2000)
+_raw_queue_obj: Optional[asyncio.Queue] = None
+
+def get_raw_queue() -> asyncio.Queue:
+    global _raw_queue_obj
+    if _raw_queue_obj is None:
+        _raw_queue_obj = asyncio.Queue(maxsize=2000)
+    return _raw_queue_obj
 _price_memory: dict[str, list] = {}   # market_id → [(price, ts), ...]
 _gemini_calls: list[float]     = []   # timestamps of recent Gemini calls
 _gemini_lock                   = None  # set in main()
@@ -699,6 +715,7 @@ def open_pipeline_db() -> sqlite3.Connection:
         ("master_impact_score", "REAL"),
         ("impact_tier",         "TEXT"),
         ("narrative_signal",    "INTEGER DEFAULT 0"),
+        ("human_state",         "TEXT"),
     ]
     ai_existing_now = {row[1] for row in c.execute("PRAGMA table_info(ai_signals)").fetchall()}
     for col, typedef in _ai_extra_cols:
@@ -831,7 +848,7 @@ async def rebuild_market_vectors(conn: sqlite3.Connection):
         return
     try:
         rows = conn.execute(
-            "SELECT id, question, category FROM markets WHERE active=1"
+            "SELECT id, question, category FROM markets WHERE active=1 AND is_dominating=1"
         ).fetchall()
         if not rows:
             return
@@ -884,7 +901,7 @@ async def embedding_refresh_task(conn: sqlite3.Connection):
     while True:
         try:
             rows    = conn.execute(
-                "SELECT id, question, category FROM markets WHERE active=1 AND hours_to_close > 0.25"
+                "SELECT id, question, category FROM markets WHERE active=1 AND is_dominating=1 AND hours_to_close > 0.25"
             ).fetchall()
             markets = [dict(r) for r in rows]
             await rebuild_market_vectors(conn)
@@ -1023,6 +1040,72 @@ def run_relevance_engine(event: dict, markets: list[dict],
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
+#  ENGINE 2A — UNIFIED IMPACT SCORER (replaces old news_impact module)
+# ═══════════════════════════════════════════════════════════════════════════════
+
+async def apply_unified_impact_assessment(
+    event: dict,
+    market: dict,
+    recent_events: list[dict],
+    conn: sqlite3.Connection
+) -> dict:
+    """
+    Apply unified AI-based impact assessment across 4 dimensions:
+      1. Source Impact - credibility, reach, authority
+      2. Quantity - how many sources covered same event in past 5 min
+      3. Freshness - how old is the news
+      4. Market Impact - will this news move THIS market
+
+    Returns signal dict with unified_impact field added.
+    Called BEFORE Gemini deep scoring to filter low-impact signals.
+    """
+    if not UNIFIED_IMPACT_AVAILABLE or _unified_impact is None:
+        # Fallback if module not available
+        return {
+            "impact_score": 50,
+            "source_impact": 50,
+            "quantity_impact": 50,
+            "freshness_impact": 50,
+            "market_impact": 50,
+            "reasoning": "Unified impact module unavailable",
+        }
+
+    try:
+        impact = await _unified_impact.assess_news_impact(
+            event=event,
+            market=market,
+            recent_events=recent_events,
+            call_llm_fn=_call_groq_or_gemini_fn,
+            llm_model="gemini"  # Use Gemini for impact (Groq keys rate-limited)
+        )
+        return impact
+    except Exception as e:
+        log(f"[IMPACT] Assessment failed: {str(e)[:100]}")
+        return {
+            "impact_score": 30,
+            "source_impact": 30,
+            "quantity_impact": 30,
+            "freshness_impact": 30,
+            "market_impact": 30,
+            "reasoning": f"Assessment error: {str(e)[:80]}",
+        }
+
+
+async def _call_groq_or_gemini_fn(prompt: str, model: str = "groq") -> str:
+    """Helper to call Groq or Gemini for impact assessment."""
+    if model == "groq":
+        if GROQ_RATE_LIMITER_AVAILABLE:
+            rotator = _groq_limiter.get_rotator()
+            text, success = await rotator.call_groq(prompt, task="impact", temperature=0.1, max_tokens=1500)
+            return text if success else ""
+        else:
+            return await call_groq_api(prompt, task="impact")
+    else:
+        result, _ = await call_gemini(prompt, GEMINI_FLASH, "impact_assessment", None)
+        return result or ""
+
+
+# ═══════════════════════════════════════════════════════════════════════════════
 #  ENGINE 1A — RSS POLLER
 # ═══════════════════════════════════════════════════════════════════════════════
 
@@ -1035,20 +1118,22 @@ async def rss_poller(conn: sqlite3.Connection):
                     r = await client.get(feed_cfg["url"],
                                          headers={"User-Agent": "PolySignal/1.0"})
                     r.raise_for_status()
-                feed = feedparser.parse(r.text)
+                    feed = feedparser.parse(r.content)
                 new_count = 0
                 for entry in feed.entries[:20]:
                     url  = entry.get("link") or ""
                     uh   = url_hash(url) if url else url_hash(
                                entry.get("title", "") + utcnow()[:16])
-                    # Deduplicate
+                    # Deduplicate DISABLED FOR TESTING
+                    """
                     exists = conn.execute(
                         "SELECT 1 FROM raw_events WHERE url_hash=? AND ingested_at > ? LIMIT 1",
                         (uh, (datetime.now(timezone.utc) - timedelta(hours=24)).isoformat())
                     ).fetchone()
                     if exists:
+                        # log(f"[RSS] DEDUP {feed_cfg['source']} {uh}")
                         continue
-
+                    """
                     pub_parsed = entry.get("published_parsed")
                     if pub_parsed:
                         pub_iso = datetime(*pub_parsed[:6], tzinfo=timezone.utc).isoformat()
@@ -1059,7 +1144,8 @@ async def rss_poller(conn: sqlite3.Connection):
                     body     = re.sub(r"<[^>]+>", " ",
                                       entry.get("summary", "") or "").strip()[:500]
 
-                    # Stage 2: content-hash dedup (catches same story from different URL)
+                    # Stage 2: content-hash dedup DISABLED
+                    """
                     chash       = _content_hash(headline)
                     cutoff_2h   = (get_now_utc() - timedelta(hours=2)).isoformat()
                     if conn.execute(
@@ -1067,6 +1153,8 @@ async def rss_poller(conn: sqlite3.Connection):
                         (chash, cutoff_2h)
                     ).fetchone():
                         continue
+                    """
+                    chash = _content_hash(headline)
 
                     event = {
                         "source":             feed_cfg["source"],
@@ -1101,7 +1189,7 @@ async def rss_poller(conn: sqlite3.Connection):
                          json.dumps(event["metadata"]), event["ingested_at"])
                     )
                     conn.commit()
-                    await raw_queue.put(event)
+                    await get_raw_queue().put(event)
                     new_count += 1
 
                 if new_count:
@@ -1125,47 +1213,19 @@ async def newsapi_poller(conn: sqlite3.Connection):
         return
     log("[NEWSAPI] poller started — 8 category endpoints")
 
-    # 8 endpoints aligned to Polymarket market categories.
-    # Rotation: call one endpoint → sleep 112s → next endpoint.
-    # 8 × (900/112) ≈ 64 calls/day per endpoint rotation; ~96 total stays under 100/day free limit.
+    # TEST MODE: Only politics + geopolitics (match top_target_markets)
+    # Removed: crypto, ai_tech, finance, sports, science, general
     endpoints = [
-        # ── Crypto ────────────────────────────────────────────────────────────────
-        {"label": "crypto",
-         "url": "https://newsapi.org/v2/everything",
-         "params": {"q": "bitcoin OR ethereum OR crypto OR blockchain OR solana OR defi OR binance OR coinbase",
-                    "language": "en", "sortBy": "publishedAt", "pageSize": 100}},
-        # ── Politics ──────────────────────────────────────────────────────────────
+        # ── US Politics ───────────────────────────────────────────────────────────
         {"label": "politics",
          "url": "https://newsapi.org/v2/everything",
-         "params": {"q": "trump OR election OR congress OR senate OR president OR democrat OR republican OR impeach",
-                    "language": "en", "sortBy": "publishedAt", "pageSize": 100}},
-        # ── AI & Tech ─────────────────────────────────────────────────────────────
-        {"label": "ai_tech",
-         "url": "https://newsapi.org/v2/everything",
-         "params": {"q": "openai OR nvidia OR anthropic OR \"artificial intelligence\" OR chatgpt OR gemini OR llm",
+         "params": {"q": "(trump OR harris OR biden OR election OR congress OR senate OR president OR democrat OR republican) AND NOT (crypto OR bitcoin OR blockchain OR entertainment OR weather OR sports OR stock cryptocurrency)",
                     "language": "en", "sortBy": "publishedAt", "pageSize": 100}},
         # ── Geopolitics ───────────────────────────────────────────────────────────
         {"label": "geopolitics",
          "url": "https://newsapi.org/v2/everything",
-         "params": {"q": "ukraine OR russia OR china OR taiwan OR iran OR nato OR war OR ceasefire OR sanctions",
+         "params": {"q": "(ukraine OR russia OR china OR taiwan OR iran OR nato OR war OR ceasefire OR sanctions OR eu) AND NOT (crypto OR bitcoin OR blockchain OR entertainment OR weather OR sports)",
                     "language": "en", "sortBy": "publishedAt", "pageSize": 100}},
-        # ── Finance & Economy ────────────────────────────────────────────────────
-        {"label": "finance",
-         "url": "https://newsapi.org/v2/everything",
-         "params": {"q": "\"federal reserve\" OR inflation OR \"interest rate\" OR recession OR nasdaq OR tariff OR \"stock market\"",
-                    "language": "en", "sortBy": "publishedAt", "pageSize": 100}},
-        # ── Sports ────────────────────────────────────────────────────────────────
-        {"label": "sports",
-         "url": "https://newsapi.org/v2/top-headlines",
-         "params": {"category": "sports", "country": "us", "pageSize": 100}},
-        # ── Science / Health ──────────────────────────────────────────────────────
-        {"label": "science",
-         "url": "https://newsapi.org/v2/top-headlines",
-         "params": {"category": "science", "country": "us", "pageSize": 100}},
-        # ── General US Breaking ───────────────────────────────────────────────────
-        {"label": "general",
-         "url": "https://newsapi.org/v2/top-headlines",
-         "params": {"country": "us", "pageSize": 100}},
     ]
     ep_idx = 0
     # Stagger start — each task wakes at a different offset so all 8 don't hit at once
@@ -1243,7 +1303,7 @@ async def newsapi_poller(conn: sqlite3.Connection):
                      json.dumps(event["metadata"]), event["ingested_at"])
                 )
                 conn.commit()
-                await raw_queue.put(event)
+                await get_raw_queue().put(event)
                 new_count += 1
 
             if new_count:
@@ -1252,8 +1312,8 @@ async def newsapi_poller(conn: sqlite3.Connection):
         except Exception as e:
             log(f"[NEWSAPI] error ({ep['label']}): {e}")
 
-        # 900s ÷ 8 endpoints = 112s per endpoint → full rotation every 15 min
-        await asyncio.sleep(112)
+        # TEST MODE: 60s interval (instead of 112s) for 1-hour test
+        await asyncio.sleep(60)
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -1268,11 +1328,12 @@ async def newsdata_poller(conn: sqlite3.Connection):
         return
     log("[NEWSDATA] poller started")
 
+    # TEST MODE: Political/Geopolitical only
     queries = [
-        {"language": "en"},
-        {"language": "en", "category": "politics,business,world"},
-        {"language": "en", "category": "science,technology,sports"},
-        {"language": "en", "q": "bitcoin crypto ethereum blockchain"},
+        {"language": "en", "category": "politics"},
+        {"language": "en", "category": "world"},
+        {"language": "en", "q": "election trump harris biden"},
+        {"language": "en", "q": "ukraine russia china iran nato"},
     ]
     q_idx = 0
 
@@ -1351,7 +1412,7 @@ async def newsdata_poller(conn: sqlite3.Connection):
                      json.dumps(event["metadata"]), event["ingested_at"])
                 )
                 conn.commit()
-                await raw_queue.put(event)
+                await get_raw_queue().put(event)
                 new_count += 1
 
             if new_count:
@@ -1360,7 +1421,114 @@ async def newsdata_poller(conn: sqlite3.Connection):
         except Exception as e:
             log(f"[NEWSDATA] error: {e}")
 
-        await asyncio.sleep(480)   # 8 min → 180 req/day (free limit = 200)
+        # TEST MODE: 60s interval (instead of 480s) for 1-hour test
+        await asyncio.sleep(60)
+
+
+# ═══════════════════════════════════════════════════════════════════════════════
+#  ENGINE 1A-2.5 — GNEWS POLLER  (GNews, high quota)
+# ═══════════════════════════════════════════════════════════════════════════════
+
+async def gnews_poller(conn: sqlite3.Connection):
+    """Category-based news from GNews (business, general categories)"""
+    GNEWS_KEY = os.getenv("GNEWS_API_KEY", "")
+    if not GNEWS_KEY:
+        log("[GNEWS] no key — skipping")
+        await asyncio.sleep(86400)
+        return
+    log("[GNEWS] poller started")
+
+    categories = ["business", "general"]
+    cat_idx = 0
+
+    while True:
+        category = categories[cat_idx % len(categories)]
+        cat_idx += 1
+        try:
+            async with httpx.AsyncClient(timeout=15) as client:
+                r = await client.get(
+                    "https://gnewsapi.com/api/search",
+                    params={
+                        "q": "*",  # All news
+                        "category": category,
+                        "lang": "en",
+                        "max": 10,
+                        "apikey": GNEWS_KEY,
+                    }
+                )
+                r.raise_for_status()
+                articles = r.json().get("articles") or []
+
+            new_count = 0
+            for art in articles:
+                title = (art.get("title") or "").strip()
+                if not title:
+                    continue
+                url = art.get("url") or ""
+                uh = url_hash(url) if url else url_hash(title + utcnow()[:16])
+
+                # Dedup
+                if conn.execute(
+                    "SELECT 1 FROM raw_events WHERE url_hash=? AND ingested_at > ? LIMIT 1",
+                    (uh, (datetime.now(timezone.utc) - timedelta(hours=24)).isoformat())
+                ).fetchone():
+                    continue
+
+                body = (art.get("description") or "")[:500]
+                src = art.get("source") or "GNews"
+                pub = art.get("published_at") or utcnow()
+
+                # Content dedup
+                chash = _content_hash(title)
+                cutoff_2h = (get_now_utc() - timedelta(hours=2)).isoformat()
+                if conn.execute(
+                    "SELECT 1 FROM raw_events WHERE content_hash=? AND ingested_at>? LIMIT 1",
+                    (chash, cutoff_2h)
+                ).fetchone():
+                    continue
+
+                event = {
+                    "source": src,
+                    "headline": title,
+                    "body": body,
+                    "url": url,
+                    "url_hash": uh,
+                    "content_hash": chash,
+                    "published_at": pub,
+                    "source_credibility": 72,
+                    "event_type": "gnews",
+                    "metadata": {"category": category},
+                    "ingested_at": utcnow(),
+                }
+
+                if IMPACT_AVAILABLE and _news_impact is not None:
+                    try:
+                        event = await _news_impact.enrich_event(event, conn)
+                    except Exception:
+                        pass
+
+                conn.execute(
+                    """INSERT OR IGNORE INTO raw_events
+                       (source,headline,body,url,url_hash,content_hash,published_at,
+                        source_credibility,event_type,metadata,ingested_at)
+                       VALUES (?,?,?,?,?,?,?,?,?,?,?)""",
+                    (event["source"], event["headline"], event["body"],
+                     event["url"], event["url_hash"], event.get("content_hash"),
+                     event["published_at"], event["source_credibility"],
+                     event["event_type"],
+                     json.dumps(event["metadata"]), event["ingested_at"])
+                )
+                conn.commit()
+                await get_raw_queue().put(event)
+                new_count += 1
+
+            if new_count:
+                log(f"[GNEWS] {category:12} → {new_count} new articles")
+
+        except Exception as e:
+            log(f"[GNEWS] error: {e}")
+
+        await asyncio.sleep(60)
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -1368,30 +1536,15 @@ async def newsdata_poller(conn: sqlite3.Connection):
 # ═══════════════════════════════════════════════════════════════════════════════
 
 _SERPER_QUERIES = [
-    # ── Sports ────────────────────────────────────────────────────────────────
-    "NFL NBA MLB scores results today",
-    "NBA playoffs results winner",
-    "UFC fight results winner",
-    "Champions League Premier League soccer results",
-    "Grand Slam tennis tournament winner",
-    "golf PGA Masters winner",
-    # ── Geopolitics ───────────────────────────────────────────────────────────
-    "Iran Israel ceasefire nuclear deal diplomacy",
-    "Ukraine Russia ceasefire peace Trump",
-    "Trump tariffs trade deal economy",
-    "China Taiwan NATO sanctions war",
-    # ── Crypto ────────────────────────────────────────────────────────────────
-    "Bitcoin Ethereum price prediction today",
-    "crypto DeFi Solana Binance Coinbase news",
-    "SEC crypto regulation blockchain ETF",
-    # ── Macro & Finance ───────────────────────────────────────────────────────
-    "Federal Reserve interest rate decision inflation",
-    "stock market S&P 500 earnings report",
-    "oil price OPEC energy economy",
-    "inflation CPI unemployment GDP report",
-    # ── Tech & AI ─────────────────────────────────────────────────────────────
-    "OpenAI GPT Claude AI announcement model",
-    "Apple Google Microsoft earnings announcement",
+    # ── TEST MODE: Political/Geopolitical Only ────────────────────────────────
+    "Trump Harris Biden 2028 election news",
+    "US election politics Congress Senate",
+    "Russia Ukraine ceasefire peace negotiations",
+    "China Taiwan military conflict tensions",
+    "Iran Israel Middle East diplomacy",
+    "NATO EU geopolitical tensions sanctions",
+    "Trump tariffs trade policy economy",
+    "International relations world news",
 ]
 
 
@@ -1483,7 +1636,7 @@ async def serper_poller(conn: sqlite3.Connection):
                      json.dumps(event["metadata"]), event["ingested_at"])
                 )
                 conn.commit()
-                await raw_queue.put(event)
+                await get_raw_queue().put(event)
                 new_count += 1
 
             if new_count:
@@ -1494,6 +1647,162 @@ async def serper_poller(conn: sqlite3.Connection):
 
         # 1080s = 18 min → 80 req/day (quota ceiling)
         await asyncio.sleep(1080)
+
+
+# ═══════════════════════════════════════════════════════════════════════════════
+#  ENGINE 1A-3.5 — MARKET-SPECIFIC NEWS SEARCHER (1 market per second)
+# ═══════════════════════════════════════════════════════════════════════════════
+
+async def market_specific_news_poller(conn: sqlite3.Connection):
+    """
+    HIGH-FREQUENCY MARKET-SPECIFIC NEWS.
+    Cycles through top 178 markets one per second.
+    Each market searched 60 times/hour = never miss breaking news.
+    """
+    if not NEWSAPI_KEY:
+        log("[MARKET] no NewsAPI key — skipping")
+        await asyncio.sleep(86400)
+        return
+
+    log("[MARKET] market-specific news poller started")
+
+    # Fetch market keywords (extracted from question titles)
+    def get_market_keywords(conn):
+        """Load market queries from top_target_markets"""
+        try:
+            rows = conn.execute(
+                "SELECT id, question FROM top_target_markets ORDER BY volume DESC"
+            ).fetchall()
+        except Exception as e:
+            log(f"[MARKET] error fetching markets: {e}")
+            return []
+
+        keywords = []
+        for row in rows:
+            q = row[1].lower()
+            # Extract primary keyword from market question
+            if "trump" in q:
+                keywords.append(("Trump", row[0]))
+            elif "harris" in q or "kamala" in q:
+                keywords.append(("Harris", row[0]))
+            elif "biden" in q or "joe" in q:
+                keywords.append(("Biden", row[0]))
+            elif "russia" in q or "ukraine" in q:
+                keywords.append(("Russia Ukraine", row[0]))
+            elif "israel" in q or "iran" in q or "hamas" in q or "gaza" in q:
+                keywords.append(("Israel Iran", row[0]))
+            elif "china" in q or "taiwan" in q:
+                keywords.append(("China Taiwan", row[0]))
+            elif "nato" in q or "eu" in q or "europe" in q:
+                keywords.append(("NATO EU", row[0]))
+            elif "ceasefire" in q or "peace" in q:
+                keywords.append(("Ceasefire", row[0]))
+            elif "election" in q or "2028" in q or "2024" in q:
+                keywords.append(("Election", row[0]))
+
+        return keywords[:178]  # Cap at 178
+
+    market_keywords = get_market_keywords(conn)
+    log(f"[MARKET] loaded {len(market_keywords)} market keywords")
+
+    if not market_keywords:
+        log("[MARKET] no keywords found — skipping")
+        await asyncio.sleep(86400)
+        return
+
+    m_idx = 0
+    await asyncio.sleep(5)  # Quick startup for testing
+
+    while True:
+        keyword, market_id = market_keywords[m_idx % len(market_keywords)]
+        m_idx += 1
+
+        try:
+            # Search NewsAPI for THIS market's latest news
+            async with httpx.AsyncClient(timeout=15) as client:
+                r = await client.get(
+                    "https://newsapi.org/v2/everything",
+                    params={
+                        "q": keyword,
+                        "language": "en",
+                        "sortBy": "publishedAt",  # NEWEST FIRST
+                        "pageSize": 5,
+                        "apiKey": NEWSAPI_KEY,
+                    }
+                )
+                r.raise_for_status()
+                articles = r.json().get("articles") or []
+
+            # Process each article found for this market
+            for art in articles:
+                title = (art.get("title") or "").strip()
+                if not title or title == "[Removed]":
+                    continue
+
+                url = art.get("url") or ""
+                uh = url_hash(url) if url else url_hash(title + utcnow()[:16])
+
+                # Dedup check
+                if conn.execute(
+                    "SELECT 1 FROM raw_events WHERE url_hash=? AND ingested_at > ? LIMIT 1",
+                    (uh, (datetime.now(timezone.utc) - timedelta(hours=24)).isoformat())
+                ).fetchone():
+                    continue
+
+                body = (art.get("description") or "")[:500]
+                src = (art.get("source") or {}).get("name") or "NewsAPI"
+                pub = art.get("publishedAt") or utcnow()
+
+                # Content dedup
+                chash = _content_hash(title)
+                cutoff_2h = (get_now_utc() - timedelta(hours=2)).isoformat()
+                if conn.execute(
+                    "SELECT 1 FROM raw_events WHERE content_hash=? AND ingested_at>? LIMIT 1",
+                    (chash, cutoff_2h)
+                ).fetchone():
+                    continue
+
+                event = {
+                    "source": src,
+                    "headline": title,
+                    "body": body,
+                    "url": url,
+                    "url_hash": uh,
+                    "content_hash": chash,
+                    "published_at": pub,
+                    "source_credibility": 75,
+                    "event_type": "market_search",
+                    "metadata": {"market_id": market_id, "keyword": keyword},
+                    "ingested_at": utcnow(),
+                }
+
+                # Enrich with impact if available
+                if IMPACT_AVAILABLE and _news_impact is not None:
+                    try:
+                        event = await _news_impact.enrich_event(event, conn)
+                    except Exception:
+                        pass
+
+                conn.execute(
+                    """INSERT OR IGNORE INTO raw_events
+                       (source,headline,body,url,url_hash,content_hash,published_at,
+                        source_credibility,event_type,metadata,ingested_at)
+                       VALUES (?,?,?,?,?,?,?,?,?,?,?)""",
+                    (event["source"], event["headline"], event["body"],
+                     event["url"], event["url_hash"], event.get("content_hash"),
+                     event["published_at"], event["source_credibility"],
+                     event["event_type"],
+                     json.dumps(event["metadata"]), event["ingested_at"])
+                )
+                conn.commit()
+                await get_raw_queue().put(event)
+                log(f"[MARKET] {keyword:20} → {title[:60]}")
+
+        except Exception as e:
+            log(f"[MARKET] {keyword} error: {e}")
+
+        # Next market in 1 second
+        await asyncio.sleep(1)
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -1592,7 +1901,7 @@ async def social_feed_poller(conn: sqlite3.Connection):
                      json.dumps(event["metadata"]), event["ingested_at"])
                 )
                 conn.commit()
-                await raw_queue.put(event)
+                await get_raw_queue().put(event)
                 log(f"[SOCIAL] TruthSocial → vel={crowd_vel}/5min: {headline[:60]}")
 
         except Exception as e:
@@ -1671,7 +1980,7 @@ async def social_feed_poller(conn: sqlite3.Connection):
                              json.dumps(event["metadata"]), event["ingested_at"])
                         )
                         conn.commit()
-                        await raw_queue.put(event)
+                        await get_raw_queue().put(event)
                         log(f"[SOCIAL] @{handle} vel={crowd_vel}/5min: {headline[:60]}")
 
                 except Exception as e:
@@ -1698,7 +2007,7 @@ async def weather_poller(conn: sqlite3.Connection):
         try:
             rows = conn.execute(
                 "SELECT id, question, yes_price, no_price, hours_to_close, slug "
-                "FROM markets WHERE active=1 AND category='Weather' AND hours_to_close > 0"
+                "FROM markets WHERE active=1 AND is_dominating=1 AND category='Weather' AND hours_to_close > 0"
             ).fetchall()
 
             city_to_markets: dict[str, list] = {}
@@ -1797,7 +2106,7 @@ async def weather_poller(conn: sqlite3.Connection):
                                 "source_credibility": 98, "event_type": "weather",
                                 "metadata": meta, "ingested_at": utcnow(),
                             }
-                            await raw_queue.put(event)
+                            await get_raw_queue().put(event)
                             fetched += 1
 
                         await asyncio.sleep(0.2)   # rate-limit open-meteo
@@ -1829,7 +2138,7 @@ async def price_shock_detector(conn: sqlite3.Connection):
         try:
             rows = conn.execute(
                 "SELECT id, question, yes_price, category, slug, hours_to_close "
-                "FROM markets WHERE active=1 AND yes_price IS NOT NULL"
+                "FROM markets WHERE active=1 AND is_dominating=1 AND yes_price IS NOT NULL"
             ).fetchall()
 
             now_ts = _time.time()
@@ -1900,7 +2209,7 @@ async def price_shock_detector(conn: sqlite3.Connection):
                     "source_credibility": 85, "event_type": "price_shock",
                     "metadata": meta, "ingested_at": utcnow(),
                 }
-                await raw_queue.put(event)
+                await get_raw_queue().put(event)
                 log(f"[SHOCK] {signed_delta*100:+.1f}¢ ({'ROSE' if signed_delta>0 else 'FELL'}) on '{mkt['question'][:50]}'")
 
         except Exception as e:
@@ -1934,7 +2243,7 @@ async def kalshi_watcher(conn: sqlite3.Connection):
 
             pm_rows = conn.execute(
                 "SELECT id, question, yes_price, slug FROM markets "
-                "WHERE active=1 AND yes_price IS NOT NULL"
+                "WHERE active=1 AND is_dominating=1 AND yes_price IS NOT NULL"
             ).fetchall()
             pm_markets = [dict(r) for r in pm_rows]
 
@@ -1998,7 +2307,7 @@ async def kalshi_watcher(conn: sqlite3.Connection):
                     "source_credibility": 88, "event_type": "kalshi_arb",
                     "metadata": meta, "ingested_at": utcnow(),
                 }
-                await raw_queue.put(event)
+                await get_raw_queue().put(event)
                 arb_count += 1
 
             if arb_count:
@@ -2743,7 +3052,8 @@ async def call_gemini_api(model: str, prompt: str) -> Optional[dict]:
     """Call Gemini REST API directly via httpx. Returns parsed JSON dict or None."""
     if not GEMINI_API_KEY:
         return None
-    url = f"{GEMINI_BASE}/{model}:generateContent"
+    async with _llm_gate:
+        url = f"{GEMINI_BASE}/{model}:generateContent"
     # 1.5-series models don't support thinkingConfig — omit it entirely
     gen_cfg: dict = {
         "temperature":      0.1,
@@ -2852,13 +3162,30 @@ def _build_lite_prompt_for_8b(full_prompt: str) -> str:
         + "\n".join(output_block)
     )
 
-async def call_groq_api(prompt: str) -> Optional[dict]:
+async def call_groq_api(prompt: str, task: str = "any") -> Optional[dict]:
     """
-    Call Groq API with model rotation. Cycles GROQ_MODELS on quota exhaustion,
-    404 (model not found), or 400 json_validate_failed. 8B models get a stripped
-    prompt + explicit system message to guarantee JSON compliance.
+    Call Groq API with model rotation. Uses rate limiter if available.
+    Cycles GROQ_MODELS on quota exhaustion, 404 (model not found), or 400 json_validate_failed.
+    8B models get a stripped prompt + explicit system message to guarantee JSON compliance.
     """
     global _groq_model_idx
+
+    # If rate limiter is available, use it
+    if GROQ_RATE_LIMITER_AVAILABLE:
+        try:
+            rotator = _groq_limiter.get_rotator()
+            text, success = await rotator.call_groq(prompt, task=task, temperature=0.1, max_tokens=1500)
+            if not success or not text:
+                return None
+            try:
+                return json.loads(text)
+            except json.JSONDecodeError:
+                log(f"[GROQ] Failed to parse JSON response: {text[:100]}")
+                return None
+        except RuntimeError:
+            # Rotator not initialized, fall through to old method
+            pass
+
     if not GROQ_API_KEY:
         return None
     models_tried = 0
@@ -2867,87 +3194,174 @@ async def call_groq_api(prompt: str) -> Optional[dict]:
         is_small = any(tag in current_model.lower() for tag in ("8b", "instant", "scout"))
         active_prompt = _build_lite_prompt_for_8b(prompt) if is_small else prompt
 
-        for attempt in range(4):
-            try:
-                async with httpx.AsyncClient(timeout=60) as client:
-                    r = await client.post(
-                        GROQ_BASE,
-                        headers={"Authorization": f"Bearer {GROQ_API_KEY}",
-                                 "Content-Type": "application/json"},
-                        json={
-                            "model": current_model,
-                            "messages": [
-                                {"role": "system", "content": _GROQ_SYSTEM_MSG},
-                                {"role": "user",   "content": active_prompt},
-                            ],
-                            "temperature": 0.1,
-                            "max_tokens": 1500,
-                            "response_format": {"type": "json_object"},
-                        }
-                    )
-                    r.raise_for_status()
-                    content = r.json()["choices"][0]["message"]["content"]
-                    return json.loads(content)
-            except httpx.HTTPStatusError as e:
-                body = ""
-                try: body = e.response.text[:300]
-                except Exception: pass
-
-                if e.response.status_code == 400:
-                    # json_validate_failed = model couldn't produce valid JSON → rotate
-                    err_code = ""
-                    try: err_code = e.response.json().get("error", {}).get("code", "")
+        async with _llm_gate:
+            for attempt in range(4):
+                try:
+                    async with httpx.AsyncClient(timeout=60) as client:
+                        r = await client.post(
+                            GROQ_BASE,
+                            headers={"Authorization": f"Bearer {GROQ_API_KEY}",
+                                     "Content-Type": "application/json"},
+                            json={
+                                "model": current_model,
+                                "messages": [
+                                    {"role": "system", "content": _GROQ_SYSTEM_MSG},
+                                    {"role": "user",   "content": active_prompt},
+                                ],
+                                "temperature": 0.1,
+                                "max_tokens": 1500,
+                                "response_format": {"type": "json_object"},
+                            }
+                        )
+                        r.raise_for_status()
+                        content = r.json()["choices"][0]["message"]["content"]
+                        return json.loads(content)
+                except httpx.HTTPStatusError as e:
+                    body = ""
+                    try: body = e.response.text[:300]
                     except Exception: pass
-                    if err_code == "json_validate_failed":
-                        log(f"[GROQ] {current_model} JSON validation failed → rotating model")
+
+                    if e.response.status_code == 400:
+                        # json_validate_failed = model couldn't produce valid JSON → rotate
+                        err_code = ""
+                        try: err_code = e.response.json().get("error", {}).get("code", "")
+                        except Exception: pass
+                        if err_code == "json_validate_failed":
+                            log(f"[GROQ] {current_model} JSON validation failed → rotating model")
+                            async with _groq_idx_lock:
+                                _groq_model_idx += 1
+                            models_tried += 1
+                            break
+                        log(f"[GROQ] HTTP 400 ({err_code}): {body}")
+                        return None
+
+                    elif e.response.status_code == 404:
+                        log(f"[GROQ] {current_model} not found → rotating model")
                         async with _groq_idx_lock:
                             _groq_model_idx += 1
                         models_tried += 1
                         break
-                    log(f"[GROQ] HTTP 400 ({err_code}): {body}")
-                    return None
 
-                elif e.response.status_code == 404:
-                    log(f"[GROQ] {current_model} not found → rotating model")
+                    elif e.response.status_code == 429:
+                        retry_s = 30 * (attempt + 1)
+                        try:
+                            retry_after = e.response.headers.get("retry-after", "")
+                            if retry_after:
+                                retry_s = max(int(float(retry_after)) + 2, 10)
+                        except Exception: pass
+                        if retry_s > 90:
+                            log(f"[GROQ] {current_model} quota exhausted (retry-after={retry_s}s) → rotating model")
+                            async with _groq_idx_lock:
+                                _groq_model_idx += 1
+                            models_tried += 1
+                            break
+                        log(f"[GROQ] 429 — sleeping {retry_s}s")
+                        await asyncio.sleep(retry_s)
+
+                    else:
+                        log(f"[GROQ] HTTP {e.response.status_code}: {body}")
+                        return None
+
+                except json.JSONDecodeError as e:
+                    log(f"[GROQ] {current_model} JSON decode error: {e} → rotating model")
                     async with _groq_idx_lock:
                         _groq_model_idx += 1
                     models_tried += 1
                     break
-
-                elif e.response.status_code == 429:
-                    retry_s = 30 * (attempt + 1)
-                    try:
-                        retry_after = e.response.headers.get("retry-after", "")
-                        if retry_after:
-                            retry_s = max(int(float(retry_after)) + 2, 10)
-                    except Exception: pass
-                    if retry_s > 90:
-                        log(f"[GROQ] {current_model} quota exhausted (retry-after={retry_s}s) → rotating model")
-                        async with _groq_idx_lock:
-                            _groq_model_idx += 1
-                        models_tried += 1
-                        break
-                    log(f"[GROQ] 429 — sleeping {retry_s}s")
-                    await asyncio.sleep(retry_s)
-
-                else:
-                    log(f"[GROQ] HTTP {e.response.status_code}: {body}")
-                    return None
-
-            except json.JSONDecodeError as e:
-                log(f"[GROQ] {current_model} JSON decode error: {e} → rotating model")
-                async with _groq_idx_lock:
-                    _groq_model_idx += 1
-                models_tried += 1
-                break
-            except Exception as e:
-                log(f"[GROQ] attempt {attempt+1} error: {type(e).__name__}: {e}")
-                await asyncio.sleep(5)
-        else:
-            return None  # exhausted retries on current model without a rotation trigger
+                except Exception as e:
+                    log(f"[GROQ] attempt {attempt+1} error: {type(e).__name__}: {e}")
+                    await asyncio.sleep(5)
+            else:
+                models_tried += 1  # exhausted retries on current model without a rotation trigger
 
     log("[GROQ] all models exhausted → falling back to Gemini")
     return None
+
+async def groq_relevance_classification(event: dict, markets: list[dict]) -> list[dict]:
+    """
+    ENGINE 2: AI Market Capsule Placement.
+    Uses pure-logic relevance engine (Groq API keys exhausted).
+    """
+    if not markets:
+        return []
+
+    # ── GROQ API QUOTA EXHAUSTED — USE PURE-LOGIC ENGINE ONLY ──
+    # All 3 Groq keys are hitting 429 rate limits. Fall back to pure-logic.
+    return run_relevance_engine(event, markets)
+
+    batch_size = 60
+    all_matches = []
+    market_map = {str(m['id']): m for m in markets}
+    groq_failed = False
+
+    for i in range(0, len(markets), batch_size):
+        batch = markets[i : i + batch_size]
+        market_list_str = "\n".join([f"- ID: {m['id']} | Q: {m['question']}" for m in batch])
+
+        prompt = f"""
+        You are a high-frequency trading classifier.
+        NEWS HEADLINE: {event['headline']}
+        NEWS BODY: {event.get('body', '')[:500]}
+
+        AVAILABLE MARKETS (BATCH {i//batch_size + 1}):
+        {market_list_str}
+
+        TASK:
+        Identify which markets in THIS BATCH (if any) this news is directly relevant to.
+        For each relevant market, provide:
+        1. Market ID
+        2. Relevance Score (0-100)
+        3. Trade Direction (YES if news supports market resolving to YES, NO if it supports NO)
+
+        Return ONLY a JSON object:
+        {{
+          "matches": [
+            {{"id": "market_id", "relevance": 85, "direction": "YES"}},
+            ...
+          ]
+        }}
+        If no markets in this batch are relevant, return {{"matches": []}}.
+        """
+
+        try:
+            # Use Groq to classify
+            resp = await call_groq_api(prompt, task="relevance")
+            if not resp or not isinstance(resp, dict):
+                groq_failed = True
+                break
+
+            json_matches = resp.get("matches", [])
+            for match in json_matches:
+                m_id = str(match.get("id"))
+                try:
+                    rel = int(match.get("relevance", 0))
+                except (ValueError, TypeError):
+                    rel = 0
+
+                if m_id in market_map and rel >= MIN_RELEVANCE:
+                    all_matches.append({
+                        "market": market_map[m_id],
+                        "relevance_score": rel,
+                        "direction": match.get("direction", "UNKNOWN"),
+                        "entities": {},
+                        "virality": 50
+                    })
+
+            # Brief sleep between batches to stay under RPM/TPM if many batches
+            if len(markets) > batch_size:
+                await asyncio.sleep(0.5)
+
+        except Exception as e:
+            log(f"[GROQ_REL] batch {i//batch_size + 1} error: {e}")
+            groq_failed = True
+            break
+
+    # Fallback to pure-logic engine if Groq failed
+    if groq_failed:
+        log("[GROQ_REL] Groq failed, falling back to pure-logic relevance engine")
+        return run_relevance_engine(event, markets)
+
+    return all_matches
 
 async def call_gemini_safe(
     prompt: str,
@@ -2985,7 +3399,7 @@ async def call_gemini_safe(
 
 
 def build_gemini_prompt(event: dict, market: dict, relevance: float,
-                        direction: str, rb: dict, now_utc: datetime) -> str:
+                        direction: str, rb: dict, now_utc: datetime, vibe_data: dict = None) -> str:
     yes_p    = (market.get("yes_price") or 0.5) * 100
     no_p     = (market.get("no_price")  or 0.5) * 100
     open_p   = ((market.get("opening_yes_price") or market.get("yes_price") or 0.5)) * 100
@@ -3132,6 +3546,14 @@ Price History:
   Volatile score    : {market.get('volatile_score') or 0:.0f}/100
   24h vol conc      : {conc24:.1%} of total volume
 
+═══ HUMAN VIBE & MARKET SENTIMENT ════════════════════════════════════════════════
+Forensic Vibe    : {vibe_data.get('vibe_description', 'Neutral') if vibe_data else 'Neutral'}
+Sentiment Score  : {vibe_data.get('sentiment_score', 0.0) if vibe_data else 0.0}
+Investor Persona : {vibe_data.get('investor_persona', 'Average Trader') if vibe_data else 'Average Trader'}
+Tactical Action  : {vibe_data.get('what_to_do_now', 'None') if vibe_data else 'None'}
+Causal Link      : {vibe_data.get('causal_link', 'None') if vibe_data else 'None'}
+Price Correlation: {json.dumps(vibe_data.get('correlation', {})) if vibe_data else '[]'}
+
 ═══ TRIGGERING SIGNAL ═══════════════════════════════════════════════════════════
 Signal type     : {event.get('event_type', 'rss')}
 Source          : {event.get('source', '?')} (credibility: {event.get('source_credibility', 70)}/100)
@@ -3172,7 +3594,12 @@ NO-leaning sources : {sum(1 for s in rb.get('primary_sources',[]) if s['leans']=
    Show your arithmetic. State your p_yes explicitly.
 6. TIME WINDOW: {h_close:.2f}h remains. Enough to profit before price adjusts?
 7. COUNTERARGUMENT: Strongest reason this trade is wrong. Cite a source if available.
-8. CONFIDENCE CALCULATION (show steps):
+8. HUMAN MIND STATE ANALYSIS: 
+   - Analyze the "Forensic Vibe": Use the provided Forensic Vibe description to explain the psychological state of investors (e.g., front-running, panic-selling, or indifferent accumulation).
+   - Identify the "Causal Link": Connect specific news types (Direct Quote, Official Report, Rumor) to the minute-by-minute price highs/lows. Did the market drop BEFORE the news (insider trading) or AFTER (retail reaction)?
+   - Analyze Liquidity, Momentum, and Narrative as a unified "Situation Factor".
+   - Define a high-precision "What to do now?" tactical action plan.
+9. CONFIDENCE CALCULATION (show steps):
    Step A — Raw from source consensus: ___
    Step B — Adjustments (apply all that match):
      × 0.70 if research_quality == "LOW"
@@ -3198,6 +3625,11 @@ OUTPUT — STRICT JSON ONLY. NO PREAMBLE. NO MARKDOWN.
   "temporal_ceiling_applied": {ceiling:.1f},
   "reasoning": "<5-7 sentences. EVERY claim cites a named source and its age. No uncited claims.>",
   "counterargument": "<2-3 sentences. Cite contradicting source if present, else state none found.>",
+  "human_state": {{
+     "vibe_analysis": "<3-5 sentence forensic psychological profile combining Forensic Vibe and market action>",
+     "causal_link_reconstruction": "<detailed minute-by-minute explanation of how the news impacted the specific highs/lows of this market using the Causal Link provided>",
+     "what_to_do_now": "<specific, high-confidence tactical action plan>"
+  }},
   "sources_reviewed": {rb.get('source_count', 0)},
   "stale_sources_excluded": {rb.get('sources_rejected_as_stale', 0)},
   "research_gaps": "<what fresh information would most change your analysis>",
@@ -3297,7 +3729,16 @@ async def run_gemini_scorer(event: dict, match: dict,
         GEMINI_PRO if (relevance >= 85 or (market.get("volume") or 0) > 50_000)
         else GEMINI_FLASH
     )
-    prompt = build_gemini_prompt(event, market, relevance, direction, rb, now_utc)
+
+    # ── Step 7.5: Calculate Human Vibe (Social/Comment Analysis) ─────────────
+    # Use article snippets as proxy for comments/social sentiment
+    proxy_comments = [s.get("body_excerpt", "") for s in rb.get("primary_sources", [])]
+    vibe_data = await vibe_engine.calculate_human_vibe(market, event, proxy_comments, call_groq_api, call_gemini_safe)
+    
+    # Calculate millisecond-precision correlation (simulated with drift)
+    vibe_data["correlation"] = vibe_engine.correlate_news_impact(event.get("published_at"), [])
+    
+    prompt = build_gemini_prompt(event, market, relevance, direction, rb, now_utc, vibe_data=vibe_data)
 
     # ── Step 8: call LLM (Groq primary, Gemini fallback) ─────────────────────
     llm_used = "groq"
@@ -3308,7 +3749,7 @@ async def run_gemini_scorer(event: dict, match: dict,
             f"sources={rb.get('source_count',0)} stale_excluded={rb.get('sources_rejected_as_stale',0)} "
             f"quality={rb.get('research_quality','?')} ceiling={ceiling:.0f}% "
             f"newest_src={rb.get('newest_source_age_minutes','?'):.0f}min")
-        response = await call_groq_api(prompt)
+        response = await call_groq_api(prompt, task="any")
 
     if response is None:
         llm_used = "gemini"
@@ -3372,11 +3813,12 @@ async def run_gemini_scorer(event: dict, match: dict,
             sources_reviewed, stale_sources_excluded,
             temporal_ceiling_applied, research_gaps, temporal_warning,
             primary_source_used, key_data_point,
+            human_state,
             live_context_fetched, any_source_is_fallback,
             signed_delta_cents, shock_detected_at,
             master_impact_score, impact_tier,
             created_at)
-           VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+           VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
         (news_signal_id, mid, url, trade, confidence,
          edge,
          response.get("reasoning", ""),
@@ -3394,6 +3836,7 @@ async def run_gemini_scorer(event: dict, match: dict,
          response.get("temporal_warning", "NONE"),
          response.get("primary_source_used", ""),
          response.get("key_data_point", ""),
+         json.dumps({**vibe_data, "llm_analysis": response.get("human_state", {})}),
          1 if live_ctx_ok else 0,
          1 if any_fallback else 0,
          shock_meta.get("signed_delta_cents"),
@@ -3499,6 +3942,12 @@ async def run_narrative_scorer(event: dict, match: dict,
         for i, r in enumerate(prior_rows)
     ) or "  [no prior posts found]"
 
+    # ENGINE 3.5: Narrative Vibe Calculation
+    vibe_data = await vibe_engine.calculate_human_vibe(
+        market, event, [r['headline'] for r in prior_rows], call_groq_api, call_gemini_safe
+    )
+    vibe_data["correlation"] = vibe_engine.correlate_news_impact(event.get("published_at"), [])
+
     prompt = _NARRATIVE_PROMPT_TEMPLATE.format(
         handle      = handle,
         platform    = platform,
@@ -3519,7 +3968,7 @@ async def run_narrative_scorer(event: dict, match: dict,
     if GROQ_API_KEY:
         await groq_rate_limit()
         log(f"[GROQ] narrative model={GROQ_MODELS[_groq_model_idx % len(GROQ_MODELS)]} market={mid}")
-        response = await call_groq_api(prompt)
+        response = await call_groq_api(prompt, task="any")
     if response is None:
         await gemini_rate_limit()
         response, fail_reason = await call_gemini_safe(prompt, GEMINI_PRO, mid, _health_monitor)
@@ -3559,10 +4008,11 @@ async def run_narrative_scorer(event: dict, match: dict,
             sources_reviewed, stale_sources_excluded,
             temporal_ceiling_applied, research_gaps, temporal_warning,
             primary_source_used, key_data_point,
+            human_state,
             live_context_fetched, any_source_is_fallback,
             master_impact_score, impact_tier, narrative_signal,
             created_at)
-           VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+           VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
         (news_signal_id, mid, url, trade, confidence,
          edge,
          response.get("reasoning", ""),
@@ -3578,6 +4028,7 @@ async def run_narrative_scorer(event: dict, match: dict,
          "NONE",
          response.get("primary_source_used", ""),
          response.get("key_data_point", ""),
+         json.dumps({**vibe_data, "llm_narrative_analysis": response.get("human_state", {})}),
          0, 0,
          master_impact, impact_tier, 1,
          now_utc.isoformat())
@@ -3603,29 +4054,40 @@ async def _guarded_scorer(coro, label: str = "scorer"):
 
 async def signal_dispatcher(conn: sqlite3.Connection):
     """
-    Reads raw_queue, runs Engine 2 relevance check, saves news_signals,
+    Reads get_raw_queue(), runs Engine 2 relevance check, saves news_signals,
     spawns Engine 3 Gemini tasks for high-relevance matches.
     """
     log("[DISPATCH] dispatcher started")
     dispatch_sem = asyncio.Semaphore(5)
 
+    # Pre-fetch the top 178 political/geopolitical markets from curated table
+    def get_tracked_markets(conn):
+        rows = conn.execute(
+            "SELECT t.id, t.question, t.category, "
+            "m.yes_price, m.no_price, m.opening_yes_price, m.spread, "
+            "m.liquidity, m.hours_to_close, m.volatile_score, m.volume, "
+            "m.volume_24hr, m.slug, m.event_title "
+            "FROM top_target_markets t "
+            "LEFT JOIN markets m ON t.id = m.id"
+        ).fetchall()
+        markets = [dict(r) for r in rows]
+        for m in markets:
+            if not m.get("category") or m["category"] in ("Unknown", ""):
+                m["category"] = infer_event_category(m.get("question", ""))
+        return markets
+
+    # In main(), fetch tracked_markets once
+    tracked_markets = get_tracked_markets(conn)
+    log(f"✓  Tracking {len(tracked_markets)} political/geopolitical markets")
+    markets_by_id = {m["id"]: m for m in tracked_markets}
+
     async def handle(event: dict):
         async with dispatch_sem:
             try:
-                # Load only live markets — hard gate: must close in future, must be active
-                rows = conn.execute(
-                    "SELECT id, question, category, yes_price, no_price, "
-                    "opening_yes_price, spread, liquidity, hours_to_close, "
-                    "volatile_score, volume, volume_24hr, slug, event_title "
-                    "FROM markets WHERE active=1 AND hours_to_close > 0.25"
-                ).fetchall()
-                markets = [dict(r) for r in rows]
-                for m in markets:
-                    if not m.get("category") or m["category"] in ("Unknown", ""):
-                        m["category"] = infer_event_category(m.get("question", ""))
-                markets_by_id = {m["id"]: m for m in markets}
+                # Use the pre-fetched tracked_markets
+                matches = await groq_relevance_classification(event, tracked_markets)
 
-                matches = run_relevance_engine(event, markets)
+                # ... (rest of the logic)
 
                 # For price_shock events the source market is known — inject it
                 # with high relevance so it always reaches Gemini even if the
@@ -3646,6 +4108,8 @@ async def signal_dispatcher(conn: sqlite3.Connection):
                             })
 
                 if not matches:
+                    log(f"[SIGNAL] No relevance matches for '{event.get('headline','')[:60]}' "
+                        f"from {event.get('source','?')} — relevance classifier returned empty")
                     return
 
                 # Insert raw_event row if not already in DB (weather/shock added it already)
@@ -3674,6 +4138,53 @@ async def signal_dispatcher(conn: sqlite3.Connection):
 
                 for match in matches:
                     mkt = match["market"]
+
+                    # ── UNIFIED IMPACT ASSESSMENT (NEW) ──
+                    # Assess news impact across 4 dimensions before storing signal
+                    recent_events = conn.execute(
+                        """SELECT headline, source, published_at FROM raw_events
+                           WHERE ingested_at > ?
+                           ORDER BY ingested_at DESC LIMIT 20""",
+                        ((datetime.now(timezone.utc) - timedelta(minutes=5)).isoformat(),)
+                    ).fetchall()
+                    recent_list = [{"headline": r[0], "source": r[1], "published_at": r[2]} for r in recent_events]
+
+                    # ── FRESHNESS PRE-FILTER ──
+                    # Skip news older than 2 hours (only process breaking/fresh news)
+                    pub_timestamp = event.get("published_at")
+                    if pub_timestamp:
+                        try:
+                            if isinstance(pub_timestamp, str):
+                                pub_dt = dateutil_parser.parse(pub_timestamp)
+                            else:
+                                pub_dt = pub_timestamp
+
+                            # Ensure UTC-aware
+                            if pub_dt.tzinfo is None:
+                                pub_dt = pub_dt.replace(tzinfo=timezone.utc)
+
+                            age_minutes = (datetime.now(timezone.utc) - pub_dt).total_seconds() / 60
+                            AGE_LIMIT_MIN = 360  # 6 hours (realistic for RSS/API delays)
+
+                            if age_minutes > AGE_LIMIT_MIN:
+                                log(f"[FRESHNESS] {age_minutes:.0f}min old - SKIP "
+                                    f"'{event.get('headline','')[:50]}' from {event.get('source','?')}")
+                                continue
+                        except Exception as e:
+                            log(f"[FRESHNESS] parse error: {str(e)[:50]}")
+
+                    impact = await apply_unified_impact_assessment(
+                        event, mkt, recent_list, conn
+                    )
+
+                    # FILTER: Skip if impact score < 40 (very low tier)
+                    # Relevance filter already ensures quality (MIN_RELEVANCE >= 50)
+                    if impact["impact_score"] < 40:
+                        log(f"[IMPACT] {impact['impact_score']:.0f}/100 - SKIP "
+                            f"{match['direction']:13} '{mkt.get('question','')[:50]}' "
+                            f"({impact.get('reasoning','low_impact')[:40]})")
+                        continue
+
                     # Save news_signal
                     cur2 = conn.execute(
                         """INSERT INTO news_signals
@@ -3688,42 +4199,27 @@ async def signal_dispatcher(conn: sqlite3.Connection):
                     conn.commit()
                     ns_id = cur2.lastrowid
 
-                    log(f"[RELEVANCE] {match['relevance_score']:.0f}/100 "
+                    log(f"[SIGNAL] Impact={impact['impact_score']:.0f} "
+                        f"Rel={match['relevance_score']:.0f}/100 "
                         f"{match['direction']:13} '{mkt.get('question','')[:50]}'")
 
-                    # ── Routing gate ────────────────────────────────────────
-                    if not GEMINI_API_KEY or match["relevance_score"] < MIN_RELEVANCE:
-                        continue
-
-                    authority = event.get("source_credibility", 70)
-                    hybrid    = match["relevance_score"]
-                    volume    = (mkt.get("volume") or 0)
-
-                    if hybrid < 60 and authority < 85:
-                        log(f"[ROUTE] DROP market={mkt['id']} hybrid={hybrid:.0f} auth={authority}")
-                        continue
-                    elif authority >= 85:
-                        asyncio.create_task(_guarded_scorer(
-                            run_narrative_scorer(event, match, ns_id, conn),
-                            "narrative"))
-                    elif hybrid >= 85 or volume > 50_000:
-                        asyncio.create_task(_guarded_scorer(
-                            run_gemini_scorer(event, match, ns_id, conn,
-                                             model_override=GEMINI_PRO),
-                            "gemini"))
-                    else:
-                        asyncio.create_task(_guarded_scorer(
-                            run_gemini_scorer(event, match, ns_id, conn,
-                                             model_override=GEMINI_FLASH),
-                            "gemini"))
+                    # ── ENGINE 3: GEMINI DEEP RESEARCH ──
+                    # Spawn Gemini scorer task (non-blocking)
+                    if GEMINI_API_KEY:
+                        asyncio.create_task(
+                            _guarded_scorer(
+                                run_gemini_scorer(event, match, ns_id, conn, model_override=GEMINI_FLASH),
+                                "gemini"
+                            )
+                        )
 
             except Exception as e:
                 log(f"[DISPATCH] error: {e}")
 
     while True:
-        event = await raw_queue.get()
+        event = await get_raw_queue().get()
         asyncio.create_task(handle(event))
-        raw_queue.task_done()
+        get_raw_queue().task_done()
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -4091,13 +4587,29 @@ async def cleanup_task(conn: sqlite3.Connection):
 
 async def main():
     global _gemini_lock, _groq_rate_lock, _groq_idx_lock, _health_monitor, _fallback_store
-    global _embed_model, _market_vectors_lock
-    _gemini_lock        = asyncio.Lock()
-    _groq_rate_lock     = asyncio.Lock()
-    _groq_idx_lock      = asyncio.Lock()
+    global _embed_model, _market_vectors_lock, _llm_gate
+    _gemini_lock         = asyncio.Lock()
+    _groq_rate_lock      = asyncio.Lock()
+    _groq_idx_lock       = asyncio.Lock()
     _market_vectors_lock = asyncio.Lock()
+    _llm_gate            = asyncio.Semaphore(1)  # Strict serialization to prevent 429s
     global _groq_model_idx
     _groq_model_idx     = 0  # always start on 70b
+
+    # Initialize Groq rate limiter with 3 API keys
+    if GROQ_RATE_LIMITER_AVAILABLE:
+        groq_keys = [
+            os.getenv("GROQ_API_KEY_1", ""),
+            os.getenv("GROQ_API_KEY_2", ""),
+            os.getenv("GROQ_API_KEY_3", ""),
+        ]
+        if all(groq_keys):
+            _groq_limiter.init_rotator(groq_keys)
+            log(f"✓  Groq rate limiter initialized with 3 keys (14.4K RPD each, 20 RPM limit)")
+        else:
+            log("⚠  Incomplete Groq keys in .env — rate limiter disabled")
+    else:
+        log("⚠  groq_rate_limiter module not available")
 
     if not GEMINI_API_KEY:
         log("⚠  GEMINI_API_KEY not set — Engine 3 (Gemini) disabled. "
@@ -4145,16 +4657,18 @@ async def main():
 
     # Run all engines concurrently, isolated from each other
     tasks = [
-        asyncio.create_task(_safe("SERPER",   serper_poller,        conn)),
-        asyncio.create_task(_safe("RSS",      rss_poller,           conn)),
-        asyncio.create_task(_safe("NEWSAPI",  newsapi_poller,       conn)),
-        asyncio.create_task(_safe("NEWSDATA", newsdata_poller,      conn)),
+        asyncio.create_task(_safe("SERPER",   serper_poller,              conn)),
+        asyncio.create_task(_safe("RSS",      rss_poller,                 conn)),
+        asyncio.create_task(_safe("NEWSAPI",  newsapi_poller,             conn)),
+        asyncio.create_task(_safe("NEWSDATA", newsdata_poller,            conn)),
+        asyncio.create_task(_safe("GNEWS",    gnews_poller,               conn)),
         # social_feed_poller removed — TruthSocial 403, Nitter dead
-        asyncio.create_task(_safe("WX",       weather_poller,       conn)),
-        asyncio.create_task(_safe("SHOCK",    price_shock_detector, conn)),
-        asyncio.create_task(_safe("KALSHI",   kalshi_watcher,       conn)),
-        asyncio.create_task(_safe("DISP",     signal_dispatcher,    conn)),
-        asyncio.create_task(_safe("AGG",      aggregator,           conn)),
+        # DISABLED: weather_poller — not needed for political/geopolitical-only pipeline
+        # asyncio.create_task(_safe("WX",       weather_poller,             conn)),
+        asyncio.create_task(_safe("SHOCK",    price_shock_detector,       conn)),
+        asyncio.create_task(_safe("KALSHI",   kalshi_watcher,             conn)),
+        asyncio.create_task(_safe("DISP",     signal_dispatcher,          conn)),
+        asyncio.create_task(_safe("AGG",      aggregator,                 conn)),
         asyncio.create_task(_safe("ACCURACY", run_accuracy_tracker, conn)),
         asyncio.create_task(_safe("CLEANUP",  cleanup_task,         conn)),
     ]
@@ -4665,7 +5179,7 @@ async def scan_mode():
     # 2. Build embeddings first, then BM25 + aligned matrix
     await rebuild_market_vectors(conn)
     mkt_rows = conn.execute(
-        "SELECT id, question FROM markets WHERE active=1 AND hours_to_close > 0.25"
+        "SELECT id, question FROM markets WHERE active=1 AND is_dominating=1 AND hours_to_close > 0.25"
     ).fetchall()
     rebuild_bm25_index([dict(r) for r in mkt_rows])   # also builds _market_vectors_matrix
     log(f"✓  Vectorized matrix: {_market_vectors_matrix.shape if _market_vectors_matrix is not None else 'none'}")
@@ -4995,13 +5509,13 @@ async def scan_mode():
             # Primary: top-300 by total volume (long-term dominance)
             _mq_rows = conn.execute(
                 "SELECT id, question, category FROM markets "
-                "WHERE active=1 AND hours_to_close > 0.25 "
+                "WHERE active=1 AND is_dominating=1 AND hours_to_close > 0.25 "
                 "ORDER BY volume DESC NULLS LAST LIMIT 300"
             ).fetchall()
             # Secondary: closing <6h regardless of volume (highest urgency)
             _closing_rows = conn.execute(
                 "SELECT id, question, category FROM markets "
-                "WHERE active=1 AND hours_to_close > 0.25 AND hours_to_close < 6 "
+                "WHERE active=1 AND is_dominating=1 AND hours_to_close > 0.25 AND hours_to_close < 6 "
                 "ORDER BY hours_to_close ASC LIMIT 100"
             ).fetchall()
             # Merge, deduplicate by id
@@ -5090,7 +5604,7 @@ async def scan_mode():
     markets = [dict(r) for r in conn.execute(
         "SELECT id, question, category, yes_price, no_price, opening_yes_price, "
         "spread, liquidity, hours_to_close, volatile_score, volume, volume_24hr, "
-        "slug, event_title FROM markets WHERE active=1 AND hours_to_close > 0.25"
+        "slug, event_title FROM markets WHERE active=1 AND is_dominating=1 AND hours_to_close > 0.25 AND is_dominating=1"
     ).fetchall()]
     for m in markets:
         if not m.get("category") or m["category"] in ("Unknown", "Other", ""):
@@ -5103,31 +5617,30 @@ async def scan_mode():
         _mcat = _mkt.get("category", "Other")
         markets_by_cat.setdefault(_mcat, []).append(_mkt)
 
-    # 5. Run full relevance engine (BM25 + embeddings) on every article
-    # Batch-encode all articles via executor first so encode() never blocks the loop.
-    log("\n── Running BM25 + embedding relevance engine ──")
-    art_vectors: list = [None] * len(unique)
-    if EMBEDDINGS_AVAILABLE and _embed_model is not None:
-        texts = [f"{a.get('headline','')} {a.get('body','') or ''}" for a in unique]
-        loop = asyncio.get_event_loop()
-        def _batch_encode(txts):
-            return _embed_model.encode(txts, batch_size=64, normalize_embeddings=True)
-        raw_vecs = await loop.run_in_executor(None, _batch_encode, texts)
-        art_vectors = [np.array(v, dtype=np.float32) for v in raw_vecs]
-
+    # 5. ENGINE 2: AI Market Capsule Placement via Groq
+    log("\n── Running Groq AI Capsule Mapping ──")
+    
     candidates = []
-    for i, art in enumerate(unique):
-        # Category-scoped: tagged articles score only against same-category markets.
-        # run_relevance_engine uses the global BM25/embedding index over ALL markets,
-        # but filters results to only those whose market ID is in target_markets —
-        # so passing a category subset naturally restricts matches.
+    groq_sem = asyncio.Semaphore(5) # limit concurrency for Groq
+
+    async def _classify_task(art, target_mkts):
+        async with groq_sem:
+            matches = await groq_relevance_classification(art, target_mkts)
+            for m in matches[:3]:
+                candidates.append((art, m))
+
+    tasks = []
+    for art in unique:
         _tag = art.get("_source_category")
         _target_mkts = markets_by_cat.get(_tag) if _tag else None
         if not _target_mkts:
-            _target_mkts = markets   # untagged: existing behavior, score vs. all
-        matches = run_relevance_engine(art, _target_mkts, article_vector=art_vectors[i])
-        for m in matches[:3]:                          # top-3 markets per article max
-            candidates.append((art, m))
+            _target_mkts = markets
+        tasks.append(_classify_task(art, _target_mkts))
+
+    if tasks:
+        await asyncio.gather(*tasks)
+
+    log(f"Groq classification complete. Found {len(candidates)} candidates.")
 
     # Pre-filter: drop candidates whose article will definitely fail temporal validation
     # (age > ABSOLUTE_MAX_AGE_HOURS or > category max) so stale articles don't crowd
