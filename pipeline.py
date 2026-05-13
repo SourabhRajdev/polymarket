@@ -36,6 +36,13 @@ try:
 except ImportError:
     weather_arb_poller = None
 
+try:
+    import orderflow_engine
+    ORDERFLOW_AVAILABLE = True
+except ImportError:
+    orderflow_engine = None  # type: ignore
+    ORDERFLOW_AVAILABLE = False
+
 # ── Optional dependencies — feature flags, never crash on missing ─────────────
 try:
     from sentence_transformers import SentenceTransformer
@@ -639,7 +646,7 @@ def compute_temporal_ceiling(rb: dict, category: str, any_fallback: bool = False
 
 
 def log(msg: str):
-    print(f"[{get_now_utc().strftime('%H:%M:%S')}] {msg}")
+    print(f"[{get_now_utc().strftime('%H:%M:%S')}] {msg}", flush=True)
 
 def utcnow() -> str:
     return get_now_utc().isoformat()
@@ -3797,7 +3804,8 @@ async def aggregator(conn: sqlite3.Connection):
                           COALESCE(re.headline, a.news_url, '') AS headline,
                           COALESCE(re.source, 'price_shock') AS source,
                           COALESCE(re.source_credibility, 70) AS source_credibility,
-                          COALESCE(re.event_type, 'shock') AS event_type
+                          COALESCE(re.event_type, 'shock') AS event_type,
+                          re.metadata AS raw_metadata
                    FROM ai_signals a
                    JOIN markets m            ON a.market_id      = m.id
                    LEFT JOIN news_signals ns ON a.news_signal_id = ns.id
@@ -3892,11 +3900,21 @@ async def aggregator(conn: sqlite3.Connection):
                     d["max_safe_size_dollars"]        = round(max_size, 2)
                     d["order_book_fetched"]           = depth is not None
 
+                    # Apply orderflow paired_signal size multiplier when present
+                    if d.get("event_type") in ("paired_signal", "order_flow"):
+                        try:
+                            _of_meta = json.loads(d.get("raw_metadata") or "{}")
+                            _sz_mult = float(_of_meta.get("size_multiplier", 1.0))
+                            if _sz_mult != 1.0 and max_size > 0:
+                                d["max_safe_size_dollars"] = round(max_size * _sz_mult, 2)
+                        except Exception:
+                            pass
+
                     log(f"[SAE] market={d['market_id']} "
                         f"base={base_edge:+.1f}¢ adj={adj_edge:+.1f}¢ "
-                        f"max_size=${max_size:.0f} "
+                        f"max_size=${d['max_safe_size_dollars']:.0f} "
                         f"ob={'live' if depth else 'conservative'} "
-                        f"{'→ DROPPED' if max_size == 0 else '→ OK'}")
+                        f"{'→ DROPPED' if d['max_safe_size_dollars'] == 0 else '→ OK'}")
 
             except Exception as sae_err:
                 log(f"[SAE] depth fetch error: {sae_err} — using conservative fallback for all")
@@ -4160,6 +4178,11 @@ async def main():
     ]
     if weather_arb_poller:
         tasks.append(asyncio.create_task(_safe("WX-ARB", weather_arb_poller, conn)))
+    if ORDERFLOW_AVAILABLE:
+        tasks.append(asyncio.create_task(
+            _safe("ORDERFLOW", orderflow_engine.run_orderflow_engine, str(DB_PATH), {})
+        ))
+        log("✓  orderflow_engine loaded — behavioral surveillance active")
     if EMBEDDINGS_AVAILABLE and _embed_model is not None:
         tasks.append(asyncio.create_task(_safe("EMBED", embedding_refresh_task, conn)))
 

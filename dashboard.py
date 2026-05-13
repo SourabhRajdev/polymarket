@@ -7,13 +7,20 @@ python3 dashboard.py  →  http://localhost:8000
 
 import ast, asyncio, json, re, sqlite3, time as _time
 from contextlib import asynccontextmanager
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Optional
 
 import httpx, uvicorn
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.responses import HTMLResponse, JSONResponse
+
+try:
+    import orderflow_engine
+    ORDERFLOW_AVAILABLE = True
+except ImportError:
+    orderflow_engine = None  # type: ignore
+    ORDERFLOW_AVAILABLE = False
 
 # ── Config ────────────────────────────────────────────────────────────────────
 DB_PATH  = Path("polymarket_research.db")
@@ -971,6 +978,30 @@ async def bg_24h_prices():
             
         await asyncio.sleep(1800) # Re-verify every 30m
 
+async def bg_orderflow_broadcast():
+    """Drain the orderflow engine broadcast queue and push events to WS clients."""
+    if not ORDERFLOW_AVAILABLE:
+        return
+    q = orderflow_engine.get_broadcast_queue()
+    while True:
+        try:
+            events = []
+            while not q.empty():
+                try:
+                    events.append(q.get_nowait())
+                except asyncio.QueueEmpty:
+                    break
+            if events:
+                await mgr.broadcast({
+                    "type": "flow_update",
+                    "events": events,
+                    "ts": datetime.now(timezone.utc).isoformat(),
+                })
+        except Exception as e:
+            print(f"[orderflow_broadcast] error: {e}")
+        await asyncio.sleep(5)
+
+
 # ── App ───────────────────────────────────────────────────────────────────────
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -1000,8 +1031,11 @@ async def lifespan(app: FastAPI):
     t2 = asyncio.create_task(bg_opening_prices())
     t3 = asyncio.create_task(bg_24h_prices())
     t4 = asyncio.create_task(bg_signal_broadcast())
+    t5 = asyncio.create_task(bg_orderflow_broadcast()) if ORDERFLOW_AVAILABLE else None
     yield
-    for t in (t1, t2, t3, t4):
+    for t in (t1, t2, t3, t4, t5):
+        if t is None:
+            continue
         t.cancel()
         try: await t
         except asyncio.CancelledError: pass
@@ -1234,6 +1268,51 @@ async def api_history(token_id: str, market_id: str = ""):
                 pass
 
     return JSONResponse(result)
+
+@app.get("/api/orderflow")
+async def api_orderflow(limit: int = 50):
+    conn = db()
+    cutoff = (datetime.now(timezone.utc) - timedelta(hours=2)).isoformat()
+    try:
+        rows = conn.execute("""
+            SELECT oe.id, oe.market_id, oe.detected_at, oe.direction,
+                   oe.imbalance_score, oe.stealth_score, oe.aggression_level,
+                   oe.whale_threshold_hit,
+                   ABS(oe.buy_volume_delta) + ABS(oe.sell_volume_delta) AS total_activity,
+                   m.question
+            FROM orderflow_events oe
+            LEFT JOIN markets m ON oe.market_id = m.id
+            WHERE oe.detected_at > ?
+            ORDER BY oe.stealth_score DESC
+            LIMIT ?
+        """, (cutoff, min(limit, 100))).fetchall()
+        return JSONResponse([dict(r) for r in rows])
+    except Exception as e:
+        return JSONResponse({"error": str(e), "events": []})
+
+
+@app.get("/api/paired")
+async def api_paired(limit: int = 30):
+    conn = db()
+    cutoff = (datetime.now(timezone.utc) - timedelta(hours=4)).isoformat()
+    try:
+        rows = conn.execute("""
+            SELECT ps.id, ps.market_id, ps.created_at, ps.flow_direction,
+                   ps.news_direction, ps.agreement_type, ps.tiebreaker_winner,
+                   ps.final_recommendation, ps.size_multiplier,
+                   ps.confidence_adjustment, ps.delay_minutes, ps.delay_reason,
+                   ps.promoted_to_raw_event,
+                   m.question
+            FROM paired_signals ps
+            LEFT JOIN markets m ON ps.market_id = m.id
+            WHERE ps.created_at > ?
+            ORDER BY ps.created_at DESC
+            LIMIT ?
+        """, (cutoff, min(limit, 100))).fetchall()
+        return JSONResponse([dict(r) for r in rows])
+    except Exception as e:
+        return JSONResponse({"error": str(e), "events": []})
+
 
 @app.websocket("/ws")
 async def ws_endpoint(ws: WebSocket):
