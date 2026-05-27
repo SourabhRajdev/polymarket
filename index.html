@@ -26,9 +26,9 @@ body {
 .terminal-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  grid-template-rows: 1fr 1fr;
+  grid-template-rows: 1fr 1fr auto;
   height: calc(100vh - 44px);
-  overflow: hidden;
+  overflow: auto;
 }
 .panel {
   display: flex;
@@ -39,7 +39,9 @@ body {
   background: #ffffff;
 }
 .panel:nth-child(2), .panel:nth-child(4) { border-right: none; }
-.panel:nth-child(3), .panel:nth-child(4) { border-bottom: none; }
+.panel:nth-child(3) { border-bottom: 1px solid #e2e8f0; }
+.panel:nth-child(4) { border-bottom: 1px solid #e2e8f0; }
+.panel:nth-child(5) { grid-column: 1 / -1; border-right: none; border-bottom: none; min-height: 220px; max-height: 280px; }
 .panel-header {
   height: 32px;
   flex-shrink: 0;
@@ -1052,6 +1054,112 @@ function ResearchDossier({ signal }) {
   );
 }
 
+// ── Flow Intel — Panel 5 ──────────────────────────────────────────────────────
+function FlowIntel({ events, paired }) {
+  const DIR_COLOR = { BUY: '#16a34a', SELL: '#dc2626', NEUTRAL: '#64748b' };
+  const AGG_BADGE = { AGGRESSIVE: '#dc2626', NORMAL: '#64748b', STEALTH: '#7c3aed', WHALE: '#b45309' };
+
+  const fmtTime = iso => {
+    if (!iso) return '—';
+    try { return new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }); }
+    catch { return iso.slice(11, 19); }
+  };
+
+  const noData = (!events || events.length === 0) && (!paired || paired.length === 0);
+
+  return (
+    <div style={{ display: 'flex', gap: 12, height: '100%', padding: '8px 12px', overflow: 'hidden' }}>
+      {/* Flow Events */}
+      <div style={{ flex: 1, overflow: 'auto' }}>
+        <div style={{ fontSize: 9, color: '#94a3b8', letterSpacing: '.08em', marginBottom: 6 }}>
+          BEHAVIORAL ANOMALIES — 2h window · sorted by stealth
+        </div>
+        {noData && events?.length === 0 && (
+          <div style={{ color: '#94a3b8', fontSize: 11, padding: '12px 0' }}>
+            Building baseline... anomaly detection fires after 10 snapshots/market
+          </div>
+        )}
+        {events && events.length > 0 && (
+          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 10 }}>
+            <thead>
+              <tr style={{ color: '#64748b', borderBottom: '1px solid #e2e8f0' }}>
+                <th style={{ textAlign: 'left', padding: '2px 6px', fontWeight: 500 }}>Time</th>
+                <th style={{ textAlign: 'left', padding: '2px 6px', fontWeight: 500 }}>Dir</th>
+                <th style={{ textAlign: 'right', padding: '2px 6px', fontWeight: 500 }}>Stealth</th>
+                <th style={{ textAlign: 'right', padding: '2px 6px', fontWeight: 500 }}>Imbal</th>
+                <th style={{ textAlign: 'left', padding: '2px 6px', fontWeight: 500 }}>Agg</th>
+                <th style={{ textAlign: 'center', padding: '2px 6px', fontWeight: 500 }}>🐋</th>
+                <th style={{ textAlign: 'left', padding: '2px 6px', fontWeight: 500 }}>Market</th>
+              </tr>
+            </thead>
+            <tbody>
+              {events.map(ev => (
+                <tr key={ev.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
+                  <td style={{ padding: '3px 6px', color: '#475569', whiteSpace: 'nowrap' }}>{fmtTime(ev.detected_at)}</td>
+                  <td style={{ padding: '3px 6px', fontWeight: 700, color: DIR_COLOR[ev.direction] || '#475569' }}>{ev.direction}</td>
+                  <td style={{ padding: '3px 6px', textAlign: 'right', fontFamily: 'monospace' }}>
+                    <span style={{ color: ev.stealth_score >= 0.65 ? '#7c3aed' : '#475569' }}>
+                      {(ev.stealth_score * 100).toFixed(0)}
+                    </span>
+                  </td>
+                  <td style={{ padding: '3px 6px', textAlign: 'right', fontFamily: 'monospace', color: '#475569' }}>
+                    {(ev.imbalance_score * 100).toFixed(0)}
+                  </td>
+                  <td style={{ padding: '3px 6px' }}>
+                    <span style={{ fontSize: 9, padding: '1px 4px', borderRadius: 3, background: '#f1f5f9',
+                      color: AGG_BADGE[ev.aggression_level] || '#475569', fontWeight: 600 }}>
+                      {ev.aggression_level}
+                    </span>
+                  </td>
+                  <td style={{ padding: '3px 6px', textAlign: 'center' }}>{ev.whale_threshold_hit ? '🐋' : ''}</td>
+                  <td style={{ padding: '3px 6px', color: '#334155', maxWidth: 240, overflow: 'hidden',
+                    textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    {ev.question ? ev.question.slice(0, 60) : ev.market_id}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </div>
+
+      {/* Divider */}
+      <div style={{ width: 1, background: '#e2e8f0', flexShrink: 0 }} />
+
+      {/* Paired Signals */}
+      <div style={{ width: 280, flexShrink: 0, overflow: 'auto' }}>
+        <div style={{ fontSize: 9, color: '#94a3b8', letterSpacing: '.08em', marginBottom: 6 }}>
+          FLOW × NEWS PAIRS — 4h window
+        </div>
+        {(!paired || paired.length === 0) ? (
+          <div style={{ color: '#94a3b8', fontSize: 11, padding: '12px 0' }}>
+            Waiting for first paired signal...
+          </div>
+        ) : paired.map(p => (
+          <div key={p.id} style={{ borderBottom: '1px solid #f1f5f9', padding: '4px 0', fontSize: 10 }}>
+            <div style={{ display: 'flex', gap: 6, alignItems: 'center', marginBottom: 2 }}>
+              <span style={{ color: '#64748b' }}>{fmtTime(p.created_at)}</span>
+              <span style={{ fontWeight: 700, color: DIR_COLOR[p.flow_direction] || '#475569' }}>{p.flow_direction}</span>
+              <span style={{ fontSize: 9, padding: '1px 4px', borderRadius: 3, background: '#f0fdf4',
+                color: '#16a34a', fontWeight: 600 }}>{p.agreement_type}</span>
+              {p.promoted_to_raw_event ? <span style={{ fontSize: 9, color: '#7c3aed' }}>↑ promoted</span> : null}
+            </div>
+            <div style={{ color: '#475569', fontSize: 9, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              {p.question ? p.question.slice(0, 45) : p.market_id}
+            </div>
+            <div style={{ color: '#94a3b8', fontSize: 9 }}>
+              rec: <b style={{ color: '#334155' }}>{p.final_recommendation}</b>
+              {' · '}sz×{p.size_multiplier?.toFixed(1)}
+              {p.confidence_adjustment ? ` · conf${p.confidence_adjustment > 0 ? '+' : ''}${p.confidence_adjustment}` : ''}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+
 // ── Main App ───────────────────────────────────────────────────────────────────
 function App() {
   const [top,          setTop]          = useState([]);
@@ -1066,6 +1174,8 @@ function App() {
   const [lastUpdate,   setLastUpdate]   = useState('');
   const [health,       setHealth]       = useState({});
   const [now,          setNow]          = useState(new Date());
+  const [flowEvents,   setFlowEvents]   = useState([]);
+  const [pairedSigs,   setPairedSigs]   = useState([]);
   const wsRef = useRef(null);
 
   // Live clock
@@ -1106,6 +1216,26 @@ function App() {
     const t = setInterval(loadCalibration, 300000);
     return () => clearInterval(t);
   }, [loadCalibration]);
+
+  // Load flow intel (orderflow events + paired signals)
+  const loadFlow = useCallback(async () => {
+    try {
+      const [r1, r2] = await Promise.all([
+        fetch('/api/orderflow'),
+        fetch('/api/paired'),
+      ]);
+      const ev = await r1.json();
+      const ps = await r2.json();
+      if (Array.isArray(ev)) setFlowEvents(ev);
+      if (Array.isArray(ps)) setPairedSigs(ps);
+    } catch(e) {}
+  }, []);
+
+  useEffect(() => {
+    loadFlow();
+    const t = setInterval(loadFlow, 30000);
+    return () => clearInterval(t);
+  }, [loadFlow]);
 
   // WebSocket — market data + live signal push
   const connectWS = useCallback(() => {
@@ -1246,6 +1376,18 @@ function App() {
           />
           <div className="panel-body">
             <ResearchDossier signal={selected}/>
+          </div>
+        </div>
+
+        {/* ── P5: Flow Intel (full-width) ── */}
+        <div className="panel">
+          <PanelHeader
+            label="FLOW INTEL — BEHAVIORAL SURVEILLANCE"
+            meta={flowEvents.length ? `${flowEvents.length} anomalies · ${pairedSigs.length} pairs` : 'monitoring CLOB · warming baseline'}
+            right="30s refresh"
+          />
+          <div className="panel-body">
+            <FlowIntel events={flowEvents} paired={pairedSigs} />
           </div>
         </div>
       </div>

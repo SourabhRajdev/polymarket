@@ -41,7 +41,7 @@ def extract_target_temp(question: str):
     return None
 
 def log(msg: str):
-    print(f"[{datetime.now(timezone.utc).strftime('%H:%M:%S')}] {msg}")
+    print(f"[{datetime.now(timezone.utc).strftime('%H:%M:%S')}] {msg}", flush=True)
 
 async def weather_arb_poller(conn: sqlite3.Connection):
     """
